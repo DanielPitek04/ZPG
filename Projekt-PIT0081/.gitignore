@@ -1,0 +1,12 @@
+.vs/
+Debug/
+Release/
+x64/
+ipch/
+*.opendb
+*.db
+
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
