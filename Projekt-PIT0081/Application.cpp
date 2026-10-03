@@ -218,9 +218,8 @@ void Application::createScenes()
 
 	// 4th Scene: Rotating Login Object
     Scene* scene4 = new Scene();
-    DrawableObject* loginObj = new DrawableObject(mLogin, spBasic);
+    loginObj = new DrawableObject(mLogin, spBasic);
     loginObj->setScale(0.5f);
-    loginObj->setAngle(25.0f);
     scene4->addObject(loginObj);
     scenes.push_back(scene4);
 
@@ -240,8 +239,14 @@ void Application::createScenes()
 
 void Application::run()
 {
+    double lastTime = glfwGetTime();
+
     while (!glfwWindowShouldClose(window))
     {
+        double currentTime = glfwGetTime();
+        float deltaTime = static_cast<float>(currentTime - lastTime);
+        lastTime = currentTime;
+
         if (glfwGetKey(window, GLFW_KEY_1) == GLFW_PRESS)
         {
             currentSceneIndex = 0;
@@ -261,6 +266,13 @@ void Application::run()
         if (glfwGetKey(window, GLFW_KEY_5) == GLFW_PRESS)
         {
             currentSceneIndex = 4;
+        }
+
+        if (currentSceneIndex == 3 && loginObj != nullptr)
+        {
+            static float currentAngle = 0.0f;
+            currentAngle += 1.0f * deltaTime;
+            loginObj->setAngle(currentAngle);
         }
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

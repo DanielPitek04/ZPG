@@ -21,6 +21,7 @@ private:
     std::vector<Model*> models;
     std::vector<ShaderProgram*> shaderPrograms;
     std::vector<Shader*> shaders;
+    DrawableObject* loginObj;
 
 public:
     Application();
