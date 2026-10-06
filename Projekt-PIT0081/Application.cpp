@@ -1,4 +1,5 @@
 #include "Application.h"
+#include "Renderer.h"
 #include "Models/sphere.h" 
 #include "Models/PIT0081.h"
 #include "Models/tree.h"  
@@ -6,7 +7,7 @@
 #include "Models/gift.h"
 #include <iostream>
 
-Application::Application() : window(nullptr), currentSceneIndex(0) {}
+Application::Application() : window(nullptr), currentSceneIndex(0), loginObj(nullptr) {}
 
 Application::~Application()
 {
@@ -235,54 +236,14 @@ void Application::createScenes()
     loginScene5->setPosition(0.7f, 0.8f, 0.0f); 
     scene5->addObject(loginScene5);
     scenes.push_back(scene5);
+
+	// 6th Scene: Empty Scene
+	Scene* scene6 = new Scene();
+	scenes.push_back(scene6);
 }
 
 void Application::run()
 {
-    double lastTime = glfwGetTime();
-
-    while (!glfwWindowShouldClose(window))
-    {
-        double currentTime = glfwGetTime();
-        float deltaTime = static_cast<float>(currentTime - lastTime);
-        lastTime = currentTime;
-
-        if (glfwGetKey(window, GLFW_KEY_1) == GLFW_PRESS)
-        {
-            currentSceneIndex = 0;
-        }
-        if (glfwGetKey(window, GLFW_KEY_2) == GLFW_PRESS)
-        {
-            currentSceneIndex = 1;
-        }
-		if (glfwGetKey(window, GLFW_KEY_3) == GLFW_PRESS)
-		{
-			currentSceneIndex = 2;
-		}
-        if (glfwGetKey(window, GLFW_KEY_4) == GLFW_PRESS)
-        {
-            currentSceneIndex = 3;
-        }
-        if (glfwGetKey(window, GLFW_KEY_5) == GLFW_PRESS)
-        {
-            currentSceneIndex = 4;
-        }
-
-        if (currentSceneIndex == 3 && loginObj != nullptr)
-        {
-            static float currentAngle = 0.0f;
-            currentAngle += 1.0f * deltaTime;
-            loginObj->setAngle(currentAngle);
-        }
-
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-        if (!scenes.empty() && currentSceneIndex < scenes.size())
-        {
-            scenes[currentSceneIndex]->draw();
-        }
-
-        glfwSwapBuffers(window);
-        glfwPollEvents();
-    }
+    Renderer renderer(window, scenes, currentSceneIndex, loginObj);
+    renderer.run();
 }

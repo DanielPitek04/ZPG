@@ -1,4 +1,11 @@
-﻿#include "Application.h"
+﻿/**
+ * @file main.cpp
+ *
+ * @brief Main function
+ *
+ * @author PIT0081
+  **/
+#include "Application.h"
 
 int main(void) 
 {

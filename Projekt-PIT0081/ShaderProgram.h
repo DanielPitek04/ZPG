@@ -2,6 +2,9 @@
 #define SHADER_PROGRAM_H
 
 #include <glad/gl.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "Shader.h"
 
 class ShaderProgram
@@ -15,11 +18,7 @@ public:
 
     bool setShaderProgram();
     void useProgram() const;
-    GLuint getID() const;
-
-    void setUniform(const char* name, float value) const;
-    void setUniform(const char* name, float x, float y, float z) const;
-    void setUniform(const char* name, int value) const;
+    void setUniform(const char* name, const glm::mat4& matrix) const;
 };
 
 #endif

@@ -37,34 +37,11 @@ void ShaderProgram::useProgram() const
     glUseProgram(id);
 }
 
-GLuint ShaderProgram::getID() const 
-{
-    return id;
-}
-
-void ShaderProgram::setUniform(const char* name, float value) const
-{
-    GLint loc = glGetUniformLocation(id, name);
-    if (loc != -1) 
-    {
-        glUniform1f(loc, value);
-    }
-}
-
-void ShaderProgram::setUniform(const char* name, float x, float y, float z) const
+void ShaderProgram::setUniform(const char* name, const glm::mat4& matrix) const
 {
     GLint loc = glGetUniformLocation(id, name);
     if (loc != -1)
     {
-        glUniform3f(loc, x, y, z);
-    }
-}
-
-void ShaderProgram::setUniform(const char* name, int value) const
-{
-    GLint loc = glGetUniformLocation(id, name);
-    if (loc != -1) 
-    {
-        glUniform1i(loc, value);
+        glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(matrix));
     }
 }

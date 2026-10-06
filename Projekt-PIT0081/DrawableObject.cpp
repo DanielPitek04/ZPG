@@ -19,9 +19,13 @@ void DrawableObject::draw() const
 {
     shaderProgram->setShaderProgram();
 
-    shaderProgram->setUniform("u_translate", posX, posY, posZ);
-    shaderProgram->setUniform("u_scale", scale);
-    shaderProgram->setUniform("u_angle", angle);
+    transformation->reset();
+
+    transformation->translate(posX, posY, posZ);
+    transformation->rotate(angle, 0.0f, 1.0f, 0.0f); 
+    transformation->scale(scale);
+
+    shaderProgram->setUniform("modelMatrix", transformation->getMatrix());
 
     model->draw();
 }
