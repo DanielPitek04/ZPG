@@ -16,18 +16,12 @@ Application::~Application()
         delete s;
     }
     scenes.clear();
+
     for (auto m : models)
     {
         delete m;
     }
-    for (auto sp : shaderPrograms)
-    {
-        delete sp;
-    }
-    for (auto sh : shaders) 
-    {
-        delete sh;
-    }
+    models.clear();
 
     glfwDestroyWindow(window);
     glfwTerminate();
@@ -76,46 +70,11 @@ void Application::initialization()
     glEnable(GL_DEPTH_TEST);
 }
 
-void Application::createScenes()
+void Application::createModels()
 {
-	// Shaders for tree, triangle and login object
-    Shader* vsBasic = new Shader(GL_VERTEX_SHADER, "shaders/basic.vert");
-    Shader* fsBasic = new Shader(GL_FRAGMENT_SHADER, "shaders/basic.frag");
-    shaders.push_back(vsBasic);
-    shaders.push_back(fsBasic);
-    ShaderProgram* spBasic = new ShaderProgram(vsBasic, fsBasic);
-    shaderPrograms.push_back(spBasic);
-
-    // Shaders for sphere
-    Shader* vsSphere = new Shader(GL_VERTEX_SHADER, "shaders/sphere.vert");
-    Shader* fsSphere = new Shader(GL_FRAGMENT_SHADER, "shaders/sphere.frag");
-    shaders.push_back(vsSphere);
-    shaders.push_back(fsSphere);
-    ShaderProgram* spSphere = new ShaderProgram(vsSphere, fsSphere);
-    shaderPrograms.push_back(spSphere);
-
-    // Shaders for bushes
-    Shader* vsBush = new Shader(GL_VERTEX_SHADER, "shaders/bushes.vert");
-    Shader* fsBush = new Shader(GL_FRAGMENT_SHADER, "shaders/bushes.frag");
-    shaders.push_back(vsBush);
-    shaders.push_back(fsBush);
-    ShaderProgram* spBush = new ShaderProgram(vsBush, fsBush);
-    shaderPrograms.push_back(spBush);
-
-    // Shaders for gifts 
-    Shader* vsGift = new Shader(GL_VERTEX_SHADER, "shaders/gift.vert");
-    Shader* fsGift = new Shader(GL_FRAGMENT_SHADER, "shaders/gift.frag");
-    shaders.push_back(vsGift);
-    shaders.push_back(fsGift);
-    ShaderProgram* spGift = new ShaderProgram(vsGift, fsGift);
-    shaderPrograms.push_back(spGift);
-
-
     Model* mLogin = new Model(points, sizeof(points));
     models.push_back(mLogin);
 
-	// 1st Scene: Triangle and Login
-    Scene* scene1 = new Scene();
     float triangleVertices[] = {
          0.0f,  0.5f, 0.0f,  1.0f, 0.0f, 0.0f,
         -0.5f, -0.5f, 0.0f,  0.0f, 1.0f, 0.0f,
@@ -123,6 +82,37 @@ void Application::createScenes()
     };
     Model* mTriangle = new Model(triangleVertices, sizeof(triangleVertices));
     models.push_back(mTriangle);
+
+    Model* mSphere = new Model(sphere, sizeof(sphere));
+    models.push_back(mSphere);
+
+    Model* mTree = new Model(tree, sizeof(tree));
+    models.push_back(mTree);
+
+    Model* mBush = new Model(bushes, sizeof(bushes));
+    models.push_back(mBush);
+
+    Model* mGift = new Model(gift, sizeof(gift));
+    models.push_back(mGift);
+}
+
+void Application::createScenes()
+{
+    createModels();
+    Model* mLogin = models[0];
+    Model* mTriangle = models[1];
+    Model* mSphere = models[2];
+    Model* mTree = models[3];
+    Model* mBush = models[4];
+    Model* mGift = models[5];
+
+    ShaderProgram* spBasic = shaderManager.createProgram("shaders/basic.vert", "shaders/basic.frag");
+    ShaderProgram* spSphere = shaderManager.createProgram("shaders/sphere.vert", "shaders/sphere.frag");
+    ShaderProgram* spBush = shaderManager.createProgram("shaders/bushes.vert", "shaders/bushes.frag");
+    ShaderProgram* spGift = shaderManager.createProgram("shaders/gift.vert", "shaders/gift.frag");
+
+    // 1st Scene: Triangle and Login
+    Scene* scene1 = new Scene();
     scene1->addObject(new DrawableObject(mTriangle, spBasic));
 
     DrawableObject* loginScene1 = new DrawableObject(mLogin, spBasic);
@@ -131,12 +121,8 @@ void Application::createScenes()
     scene1->addObject(loginScene1);
     scenes.push_back(scene1);
 
-
-	// 2nd Scene: Sphere and Login
+    // 2nd Scene: Sphere and Login
     Scene* scene2 = new Scene();
-    Model* mSphere = new Model(sphere, sizeof(sphere));
-    models.push_back(mSphere);
-
     DrawableObject* sphereObj = new DrawableObject(mSphere, spBasic);
     sphereObj->setScale(0.5f);
     scene2->addObject(sphereObj);
@@ -147,18 +133,8 @@ void Application::createScenes()
     scene2->addObject(loginScene2);
     scenes.push_back(scene2);
 
-
-	// 3rd Scene: Trees and Bushes with Sun
+    // 3rd Scene: Trees and Bushes with Sun
     Scene* scene3 = new Scene();
-
-    Model* mTree = new Model(tree, sizeof(tree));
-    models.push_back(mTree);
-
-    Model* mBush = new Model(bushes, sizeof(bushes));
-    models.push_back(mBush);
-
-    Model* mGift = new Model(gift, sizeof(gift));
-    models.push_back(mGift);
 
     DrawableObject* sunObj = new DrawableObject(mSphere, spSphere);
     sunObj->setScale(0.15f);
@@ -217,29 +193,29 @@ void Application::createScenes()
 
     scenes.push_back(scene3);
 
-	// 4th Scene: Rotating Login Object
+    // 4th Scene: Rotating Login Object
     Scene* scene4 = new Scene();
     loginObj = new DrawableObject(mLogin, spBasic);
     loginObj->setScale(0.5f);
     scene4->addObject(loginObj);
     scenes.push_back(scene4);
 
-	// 5th Scene: Big Gift and Login
+    // 5th Scene: Big Gift and Login
     Scene* scene5 = new Scene();
     DrawableObject* bigGift = new DrawableObject(mGift, spGift);
-    bigGift->setScale(1.0f); 
+    bigGift->setScale(1.0f);
     bigGift->setPosition(0.0f, 0.0f, 0.0f);
     scene5->addObject(bigGift);
 
     DrawableObject* loginScene5 = new DrawableObject(mLogin, spBasic);
     loginScene5->setScale(0.2f);
-    loginScene5->setPosition(0.7f, 0.8f, 0.0f); 
+    loginScene5->setPosition(0.7f, 0.8f, 0.0f);
     scene5->addObject(loginScene5);
     scenes.push_back(scene5);
 
-	// 6th Scene: Empty Scene
-	Scene* scene6 = new Scene();
-	scenes.push_back(scene6);
+    // 6th Scene: Empty Scene
+    Scene* scene6 = new Scene();
+    scenes.push_back(scene6);
 }
 
 void Application::run()

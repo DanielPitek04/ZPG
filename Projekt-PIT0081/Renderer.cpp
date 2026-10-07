@@ -34,6 +34,10 @@ void Renderer::run()
         {
             currentSceneIndex = 4;
         }
+        if (glfwGetKey(window, GLFW_KEY_6) == GLFW_PRESS)
+        {
+            currentSceneIndex = 5;
+        }
 
         if (currentSceneIndex == 3 && loginObj != nullptr)
         {

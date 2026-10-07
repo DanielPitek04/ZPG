@@ -9,19 +9,19 @@
 #include "ShaderProgram.h"
 #include "Shader.h"
 #include "DrawableObject.h"
+#include "ShaderManager.h"
 
 class Application 
 {
 private:
     GLFWwindow* window;
-
-    std::vector<Scene*> scenes;
     int currentSceneIndex;
-
-    std::vector<Model*> models;
-    std::vector<ShaderProgram*> shaderPrograms;
-    std::vector<Shader*> shaders;
     DrawableObject* loginObj;
+    std::vector<Scene*> scenes;
+    std::vector<Model*> models;
+    ShaderManager shaderManager;
+
+    void createModels();
 
 public:
     Application();
