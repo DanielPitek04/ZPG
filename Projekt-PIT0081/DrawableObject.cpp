@@ -1,31 +1,27 @@
 #include "DrawableObject.h"
 
-DrawableObject::DrawableObject(Model* model, ShaderProgram* shaderProgram)
-    : model(model), shaderProgram(shaderProgram), posX(0.0f), posY(0.0f), posZ(0.0f), scale(1.0f), angle(0.0f)
-{
-    transformation = new Transformation();
-}
+DrawableObject::DrawableObject(Model* model, ShaderProgram* shaderProgram, Transformation* transformation)
+    : model(model), shaderProgram(shaderProgram), transformation(transformation) {}
 
-DrawableObject::~DrawableObject()
-{
-    delete transformation;
-}
+DrawableObject::~DrawableObject() {}
 
-void DrawableObject::setPosition(float x, float y, float z) { posX = x; posY = y; posZ = z; }
-void DrawableObject::setScale(float s) { scale = s; }
-void DrawableObject::setAngle(float a) { angle = a; }
+void DrawableObject::setTransformation(Transformation* trans)
+{
+    transformation = trans;
+}
 
 void DrawableObject::draw() const
 {
     shaderProgram->setShaderProgram();
 
-    transformation->reset();
-
-    transformation->translate(posX, posY, posZ);
-    transformation->rotate(angle, 0.0f, 1.0f, 0.0f); 
-    transformation->scale(scale);
-
-    shaderProgram->setUniform("modelMatrix", transformation->getMatrix());
+    if (transformation != nullptr) 
+    {
+        shaderProgram->setUniform("modelMatrix", transformation->getMatrix());
+    }
+    else 
+    {
+        shaderProgram->setUniform("modelMatrix", glm::mat4(1.0f));
+    }
 
     model->draw();
 }

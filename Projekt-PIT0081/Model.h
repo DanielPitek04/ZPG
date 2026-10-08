@@ -9,9 +9,10 @@ private:
     GLuint vao; 
     GLuint vbo;
     int vertexCount;
+    int floatsPerVertex;
 
 public:
-    Model(const float* vertices, size_t size);
+    Model(const float* vertices, size_t size, int floatsPerVertex);
     ~Model();
 
     void draw() const;

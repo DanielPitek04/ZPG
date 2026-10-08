@@ -16,7 +16,6 @@ class Application
 private:
     GLFWwindow* window;
     int currentSceneIndex;
-    DrawableObject* loginObj;
     std::vector<Scene*> scenes;
     std::vector<Model*> models;
     ShaderManager shaderManager;

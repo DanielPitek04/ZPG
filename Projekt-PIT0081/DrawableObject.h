@@ -12,17 +12,11 @@ private:
     ShaderProgram* shaderProgram;
     Transformation* transformation;
 
-    float posX, posY, posZ;
-    float scale;
-    float angle;
-
 public:
-    DrawableObject(Model* model, ShaderProgram* shaderProgram);
+    DrawableObject(Model* model, ShaderProgram* shaderProgram, Transformation* transformation = nullptr);
     ~DrawableObject();
 
-    void setPosition(float x, float y, float z);
-    void setScale(float s);
-    void setAngle(float a);
+    void setTransformation(Transformation* trans);
 
     void draw() const;
 };

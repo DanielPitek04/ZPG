@@ -6,6 +6,7 @@
 #include <vector>
 #include "Scene.h"
 #include "DrawableObject.h"
+#include "Transformation.h"
 
 class Renderer
 {
@@ -13,10 +14,9 @@ private:
     GLFWwindow* window;
     std::vector<Scene*>& scenes;
     int& currentSceneIndex;
-    DrawableObject* loginObj;
 
 public:
-    Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, int& currentSceneIndex, DrawableObject* loginObj);
+    Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, int& currentSceneIndex);
 
     void run();
 };

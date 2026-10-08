@@ -1,8 +1,7 @@
-1. Splnené - Na obrázku 1a je možné vidieť strom v jeho základnej podobe zatiaľ čo na obrázku 1b bola zmenená rotácia a pozícia stromu.
-2. Splnené - V triede ShaderProgram boli vytvorené preťažené metódy setUniform na posielanie číselných hodnôt a vektorov (float, vec3, int) do shader programov
-3. Splnené - V aplikácií je možné prepínať scény prostredníctvom triedy Scene. Medzi jednotlivými scénami je prepínanie realizované pomocou číselných kláves 1,2,3,..
-4. Splnené - Bolo implementovaných 5 scén. Na prvej 4a je trojuholník s podpisom, na druhej 4b je guľa s podpisom, tretia scéna 4c obsahuje les s podpisom, štvrtá scéna 4d obsahuje login a piata 4e darček s podpisom
-5. Splnené - Do scény lesu bolo pridaných 14 stromov, 12 krikov, 3 darčeky, slnko a podpis loginom
-6. Splnené - Funkcia main bola upravená tak, aby inicializovala aplikáciu a spúšťala scény
-7. Splnené - Bol vytvorený 3D model s loginom (PIT0081), ktorý je v samostatnej scéne a zároveň je pridaný do ostatných scén ako podpis.
-8. Splnené - Aplikácia bola upravená na objektový kód podľa informácií z cvičení a prednášok
+1. Splnené - Vo vertex shadery používam maticu modelMatrix, pomocou ktorej mením pozíciu a transformáciu objektu. Matica sa vytvára v C++ a posiela sa do shaderu.
+2. Splnené - U triedy DrawableObject je možné priradiť transformáciu alebo ich kombinácie zvonka pomocou ukazovateľa.
+3. Splnené - V aplikácií sú implementované statické transformácie a dynamické transformácie meniace sa v čase pomocou času získaného z GLFW.
+4. Splnené - Maticové násobenie nie je komutatívne. Na obrázku PIT0081_4a.png bol aplikovaný najskôr posun a potom rotácia, zatiaľ čo na obrázku PIT0081_4b.png bola aplikovaná najskôr rotácia a potom posun, čo viedlo k odlišnej polohe a natočeniu objektu.
+5. Splnené - Transformácie sú implementované pomocou návrhového vzoru Kompozit, ktorý umožňuje ich vzájomné skladanie a kombinovanie.
+6. Splnené - Upravil som scénu lesa tak, aby sa modely stromov a kríkov náhodne generovali. Pre ich rozmiestnenie a zmenu veľkosti používam transformácie Translate a Scale, ktoré sú poskladané pomocou CompositeTransformation.
+7. Splnené - Vytvoril som scénu slnečnej sústavy obsahujúcu slnko, zem, mesiac a hviezdy na pozadí. Pomocou CompositeTransformation skladám rotácie, posuny a zmenšenia do výslednej transformačnej matice. Zem obieha okolo slnka a mesiac okolo zeme. Objekty využívajú statické aj dynamické transformácie.
