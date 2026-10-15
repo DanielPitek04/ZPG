@@ -3,22 +3,26 @@
 
 #include <glad/gl.h>
 #include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include "Shader.h"
+#include "Observer.h"
 
-class ShaderProgram
+class ShaderProgram : public Observer
 {
 private:
     GLuint id;
 
 public:
     ShaderProgram(Shader* vertexShader, Shader* fragmentShader);
-    ~ShaderProgram();
+    ~ShaderProgram() override;
 
-    bool setShaderProgram();
     void useProgram() const;
+    static void unuseProgram();
+
     void setUniform(const char* name, const glm::mat4& matrix) const;
+    void setUniform(const char* name, float val) const;
+
+    void updateCamera(const Camera* camera) override;
 };
 
 #endif

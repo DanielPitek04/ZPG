@@ -15,27 +15,36 @@
 #include "Models/sun.h"
 #include "Models/moon.h"
 #include "Models/star.h"
+#include "Models/plain.h"
+#include "Models/clock.h"
+#include "Models/clock_pillar.h"
+
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
 
-Application::Application() : window(nullptr), currentSceneIndex(0) {}
+Application::Application() : window(nullptr), currentSceneIndex(0) 
+{
+    camera = new Camera();
+}
 
 Application::~Application()
 {
-    for (auto s : scenes) 
+    for (auto s : scenes)
     {
         delete s;
     }
     scenes.clear();
 
-    for (auto m : models)
-    {
-        delete m;
-    }
-    models.clear();
+    delete camera;
 
-    glfwDestroyWindow(window);
+    shaderManager.clear();
+    resourceManager.clear();
+
+    if (window)
+    {
+        glfwDestroyWindow(window);
+    }
     glfwTerminate();
 }
 
@@ -78,46 +87,33 @@ void Application::initialization()
         exit(-1);
     }
 
-	printVersionInfo();
+    printVersionInfo();
+
+    glfwSetWindowUserPointer(window, this);
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
     glEnable(GL_DEPTH_TEST);
 }
 
 void Application::createModels()
 {
-    Model* mLogin = new Model(points, sizeof(points), 6);
-    models.push_back(mLogin);
-
+    resourceManager.addModel(new Model(points, sizeof(points), 6));
     float triangleVertices[] = {
          0.0f,  0.5f, 0.0f,  1.0f, 0.0f, 0.0f,
         -0.5f, -0.5f, 0.0f,  0.0f, 1.0f, 0.0f,
          0.5f, -0.5f, 0.0f,  0.0f, 0.0f, 1.0f
     };
-    Model* mTriangle = new Model(triangleVertices, sizeof(triangleVertices), 6);
-    models.push_back(mTriangle);
-
-    Model* mSphere = new Model(sphere, sizeof(sphere), 6);
-    models.push_back(mSphere);
-
-    Model* mEarth = new Model(earth, sizeof(earth), 9);
-    models.push_back(mEarth);
-
-    Model* mSun = new Model(sun, sizeof(sun), 9);
-    models.push_back(mSun);
-
-    Model* mMoon = new Model(moon, sizeof(moon), 9);
-    models.push_back(mMoon);
-
-    Model* mStar = new Model(star, sizeof(star), 6);
-    models.push_back(mStar);
-
-    Model* mTree = new Model(tree, sizeof(tree), 6);
-    models.push_back(mTree);
-
-    Model* mBush = new Model(bushes, sizeof(bushes), 6);
-    models.push_back(mBush);
-
-    Model* mGift = new Model(gift, sizeof(gift), 6);
-    models.push_back(mGift);
+    resourceManager.addModel(new Model(triangleVertices, sizeof(triangleVertices), 6)); 
+    resourceManager.addModel(new Model(sphere, sizeof(sphere), 6)); 
+    resourceManager.addModel(new Model(earth, sizeof(earth), 9));   
+    resourceManager.addModel(new Model(sun, sizeof(sun), 9));       
+    resourceManager.addModel(new Model(moon, sizeof(moon), 9));    
+    resourceManager.addModel(new Model(star, sizeof(star), 6));     
+    resourceManager.addModel(new Model(tree, sizeof(tree), 6));     
+    resourceManager.addModel(new Model(bushes, sizeof(bushes), 6)); 
+    resourceManager.addModel(new Model(gift, sizeof(gift), 6));     
+    resourceManager.addModel(new Model(plain, sizeof(plain), 6));   
+    resourceManager.addModel(new Model(clockModel, sizeof(clockModel), 9)); 
+    resourceManager.addModel(new Model(clockPillar, sizeof(clockPillar), 6));
 }
 
 void Application::createScenes()
@@ -125,21 +121,35 @@ void Application::createScenes()
     srand(static_cast<unsigned int>(time(nullptr)));
 
     createModels();
-    Model* mLogin = models[0];
-    Model* mTriangle = models[1];
-    Model* mSphere = models[2];
-    Model* mEarth = models[3];
-    Model* mSun = models[4];
-    Model* mMoon = models[5];
-    Model* mStar = models[6];
-    Model* mTree = models[7];
-    Model* mBush = models[8];
-    Model* mGift = models[9];
+    Model* mLogin = resourceManager.getModel(0);
+    Model* mTriangle = resourceManager.getModel(1);
+    Model* mSphere = resourceManager.getModel(2);
+    Model* mEarth = resourceManager.getModel(3);
+    Model* mSun = resourceManager.getModel(4);
+    Model* mMoon = resourceManager.getModel(5);
+    Model* mStar = resourceManager.getModel(6);
+    Model* mTree = resourceManager.getModel(7);
+    Model* mBush = resourceManager.getModel(8);
+    Model* mGift = resourceManager.getModel(9);
+    Model* mGround = resourceManager.getModel(10);
+    Model* mClock = resourceManager.getModel(11);
+    Model* mPillar = resourceManager.getModel(12);
 
     ShaderProgram* spBasic = shaderManager.createProgram("shaders/basic.vert", "shaders/basic.frag");
     ShaderProgram* spBush = shaderManager.createProgram("shaders/bushes.vert", "shaders/bushes.frag");
     ShaderProgram* spGift = shaderManager.createProgram("shaders/gift.vert", "shaders/gift.frag");
     ShaderProgram* spTree = shaderManager.createProgram("shaders/tree.vert", "shaders/tree.frag");
+    ShaderProgram* spGround = shaderManager.createProgram("shaders/plain.vert", "shaders/plain.frag");
+    ShaderProgram* spClock = shaderManager.createProgram("shaders/clock.vert", "shaders/clock.frag");
+    ShaderProgram* spPillar = shaderManager.createProgram("shaders/pillar.vert", "shaders/pillar.frag");
+
+    camera->addObserver(spBasic);
+    camera->addObserver(spBush);
+    camera->addObserver(spGift);
+    camera->addObserver(spTree);
+    camera->addObserver(spGround);
+    camera->addObserver(spClock);
+    camera->addObserver(spPillar);
 
     // 1st Scene: Triangle and Login
     Scene* scene1 = new Scene();
@@ -173,55 +183,102 @@ void Application::createScenes()
     // 3rd Scene: Trees and Bushes with Sun
     Scene* scene3 = new Scene();
 
-    CompositeTransformation* tSun = new CompositeTransformation();
-    tSun->addTransformation(new Translate(0.0f, 0.7f, 0.0f));
-    tSun->addTransformation(new Scale(0.15f));
-    scene3->addObject(new DrawableObject(mSun, spBasic, tSun));
+    CompositeTransformation* tGround = new CompositeTransformation();
+    tGround->addTransformation(new Translate(0.0f, -0.5f, 0.0f));
+    tGround->addTransformation(new Scale(8.0f));
+    scene3->addObject(new DrawableObject(mGround, spGround, tGround));
 
-    for (int i = 0; i < 40; i++)
+    CompositeTransformation* tMoon1 = new CompositeTransformation();
+    tMoon1->addTransformation(new Translate(0.0f, 3.5f, -8.0f));
+    tMoon1->addTransformation(new Scale(0.5f));
+    scene3->addObject(new DrawableObject(mMoon, spBasic, tMoon1));
+
+    for (int i = 0; i < 150; i++) 
     {
-        float x = -0.75f + static_cast<float>(rand()) / RAND_MAX * 1.5f;
-        float y = -0.45f + static_cast<float>(rand()) / RAND_MAX * 0.35f;
-        float scale = 0.06f + static_cast<float>(rand()) / RAND_MAX * 0.05f;
+        float x = -15.0f + static_cast<float>(rand()) / RAND_MAX * 30.0f;
+        float z = -15.0f + static_cast<float>(rand()) / RAND_MAX * 30.0f;
+        float y = 2.0f + static_cast<float>(rand()) / RAND_MAX * 10.0f;
+
+        CompositeTransformation* tStar = new CompositeTransformation();
+        tStar->addTransformation(new Translate(x, y, z));
+        tStar->addTransformation(new Scale(0.015f)); 
+        scene3->addObject(new DrawableObject(mStar, spBasic, tStar));
+    }
+
+    for (int i = 0; i < 150; i++)
+    {
+        float x = -6.0f + static_cast<float>(rand()) / RAND_MAX * 12.0f; 
+        float z = -6.0f + static_cast<float>(rand()) / RAND_MAX * 12.0f; 
+
+        float scale = 0.05f + static_cast<float>(rand()) / RAND_MAX * 0.08f;
+        float rotAngle = static_cast<float>(rand()) / RAND_MAX * 360.0f;
 
         CompositeTransformation* tTree = new CompositeTransformation();
-        tTree->addTransformation(new Translate(x, y, 0.0f));
+        tTree->addTransformation(new Translate(x, -0.5f, z)); 
+        tTree->addTransformation(new Rotate(glm::radians(rotAngle), 0.0f, 1.0f, 0.0f)); 
         tTree->addTransformation(new Scale(scale));
 
         scene3->addObject(new DrawableObject(mTree, spTree, tTree));
     }
 
-    for (int i = 0; i < 40; i++)
+    for (int i = 0; i < 80; i++)
     {
-        float x = -0.9f + static_cast<float>(rand()) / RAND_MAX * 1.8f;
-        float y = -0.75f + static_cast<float>(rand()) / RAND_MAX * 0.2f;
-        float scale = 0.04f + static_cast<float>(rand()) / RAND_MAX * 0.04f;
+        float x = -6.0f + static_cast<float>(rand()) / RAND_MAX * 12.0f;
+        float z = -6.0f + static_cast<float>(rand()) / RAND_MAX * 12.0f;
+
+        float scale = 0.08f + static_cast<float>(rand()) / RAND_MAX * 0.12f;
+        float rotAngle = static_cast<float>(rand()) / RAND_MAX * 360.0f;
 
         CompositeTransformation* tBush = new CompositeTransformation();
-        tBush->addTransformation(new Translate(x, y, 0.0f));
+        tBush->addTransformation(new Translate(x, -0.5f, z));
+        tBush->addTransformation(new Rotate(glm::radians(rotAngle), 0.0f, 1.0f, 0.0f));
         tBush->addTransformation(new Scale(scale));
 
         scene3->addObject(new DrawableObject(mBush, spBush, tBush));
     }
 
     CompositeTransformation* tGift1 = new CompositeTransformation();
-    tGift1->addTransformation(new Translate(-0.3f, -0.8f, 0.0f));
+    tGift1->addTransformation(new Translate(-0.5f, -0.5f, -1.0f));
     tGift1->addTransformation(new Scale(0.1f));
     scene3->addObject(new DrawableObject(mGift, spGift, tGift1));
 
     CompositeTransformation* tGift2 = new CompositeTransformation();
-    tGift2->addTransformation(new Translate(0.0f, -0.8f, 0.0f));
+    tGift2->addTransformation(new Translate(0.0f, -0.5f, -1.5f));
     tGift2->addTransformation(new Scale(0.1f));
     scene3->addObject(new DrawableObject(mGift, spGift, tGift2));
 
     CompositeTransformation* tGift3 = new CompositeTransformation();
-    tGift3->addTransformation(new Translate(0.3f, -0.8f, 0.0f));
+    tGift3->addTransformation(new Translate(0.5f, -0.5f, -1.0f));
     tGift3->addTransformation(new Scale(0.1f));
     scene3->addObject(new DrawableObject(mGift, spGift, tGift3));
 
+    CompositeTransformation* tPillar1 = new CompositeTransformation();
+    tPillar1->addTransformation(new Translate(6.5f, -0.1f, 0.0f));
+    tPillar1->addTransformation(new Rotate(glm::radians(-90.0f), 1.0f, 0.0f, 0.0f));
+    tPillar1->addTransformation(new Scale(0.45f, 0.45f, 0.4f));
+    scene3->addObject(new DrawableObject(mPillar, spPillar, tPillar1));
+
+    CompositeTransformation* tClock1 = new CompositeTransformation();
+    tClock1->addTransformation(new Translate(6.5f, 0.01f, 0.02f));
+    tClock1->addTransformation(new Rotate(glm::radians(180.0f), 0.0f, 1.0f, 0.0f));
+    tClock1->addTransformation(new Scale(-0.10f, 0.10f, 0.10f));
+    scene3->addObject(new DrawableObject(mClock, spClock, tClock1));
+
+    CompositeTransformation* tPillar2 = new CompositeTransformation();
+    tPillar2->addTransformation(new Translate(-6.5f, -0.1f, 2.0f));
+    tPillar2->addTransformation(new Rotate(glm::radians(-90.0f), 1.0f, 0.0f, 0.0f));
+    tPillar2->addTransformation(new Scale(0.45f, 0.45f, 0.4f));
+    scene3->addObject(new DrawableObject(mPillar, spPillar, tPillar2));
+
+    CompositeTransformation* tClock2 = new CompositeTransformation();
+    tClock2->addTransformation(new Translate(-6.5f, 0.01f, 2.02f));
+    tClock2->addTransformation(new Rotate(glm::radians(180.0f), 0.0f, 1.0f, 0.0f));
+    tClock2->addTransformation(new Scale(-0.10f, 0.10f, 0.10f));
+    scene3->addObject(new DrawableObject(mClock, spClock, tClock2));
+
     CompositeTransformation* tLogin3 = new CompositeTransformation();
-    tLogin3->addTransformation(new Translate(0.7f, 0.8f, 0.0f));
-    tLogin3->addTransformation(new Scale(0.2f));
+    tLogin3->addTransformation(new Translate(1.5f, 3.5f, -8.0f));
+    tLogin3->addTransformation(new Scale(0.3f));
     scene3->addObject(new DrawableObject(mLogin, spBasic, tLogin3));
 
     scenes.push_back(scene3);
@@ -259,42 +316,43 @@ void Application::createScenes()
     tLogin6->addTransformation(new Scale(0.2f));
     scene6->addObject(new DrawableObject(mLogin, spBasic, tLogin6));
 
-    for (int i = 0; i < 30; i++)
+    for (int i = 0; i < 130; i++)
     {
-        float x = -0.95f + static_cast<float>(rand()) / RAND_MAX * 1.9f;
-        float y = -0.85f + static_cast<float>(rand()) / RAND_MAX * 1.7f;
+        float x = -10.0f + static_cast<float>(rand()) / RAND_MAX * 20.0f;
+        float y = -10.0f + static_cast<float>(rand()) / RAND_MAX * 20.0f;
+        float z = -10.0f + static_cast<float>(rand()) / RAND_MAX * 20.0f;
 
         CompositeTransformation* tStar = new CompositeTransformation();
-        tStar->addTransformation(new Translate(x, y, 0.5f));
-        tStar->addTransformation(new Scale(0.01f));
+        tStar->addTransformation(new Translate(x, y, z));
+        tStar->addTransformation(new Scale(0.02f));
         scene6->addObject(new DrawableObject(mStar, spBasic, tStar));
     }
 
-    CompositeTransformation* tSunSystem = new CompositeTransformation();
-    tSunSystem->addTransformation(new DynamicRotate(glm::radians(20.0f), 0.0f, 1.0f, 0.0f));
-    tSunSystem->addTransformation(new Scale(0.2f));
-    scene6->addObject(new DrawableObject(mSun, spBasic, tSunSystem));
+    CompositeTransformation* tSun = new CompositeTransformation();
+    tSun->addTransformation(new DynamicRotate(glm::radians(20.0f), 0.0f, 1.0f, 0.0f));
+    tSun->addTransformation(new Scale(0.2f));
+    scene6->addObject(new DrawableObject(mSun, spBasic, tSun));
 
     CompositeTransformation* tEarth = new CompositeTransformation();
-    tEarth->addTransformation(new DynamicRotate(glm::radians(20.0f), 0.0f, 0.0f, 1.0f));
+    tEarth->addTransformation(new DynamicRotate(glm::radians(20.0f), 0.0f, 1.0f, 0.0f));
     tEarth->addTransformation(new Translate(0.5f, 0.0f, 0.0f));
     tEarth->addTransformation(new DynamicRotate(glm::radians(90.0f), 0.0f, 1.0f, 0.0f));
     tEarth->addTransformation(new Scale(0.08f));
     scene6->addObject(new DrawableObject(mEarth, spBasic, tEarth));
 
-    CompositeTransformation* tMoon = new CompositeTransformation();
-    tMoon->addTransformation(new DynamicRotate(glm::radians(20.0f), 0.0f, 0.0f, 1.0f));
-    tMoon->addTransformation(new Translate(0.5f, 0.0f, 0.0f));
-    tMoon->addTransformation(new DynamicRotate(glm::radians(80.0f), 0.0f, 0.0f, 1.0f));
-    tMoon->addTransformation(new Translate(0.15f, 0.0f, 0.0f));
-    tMoon->addTransformation(new Scale(0.04f));
-    scene6->addObject(new DrawableObject(mMoon, spBasic, tMoon));
+    CompositeTransformation* tMoon2 = new CompositeTransformation();
+    tMoon2->addTransformation(new DynamicRotate(glm::radians(20.0f), 0.0f, 1.0f, 0.0f));
+    tMoon2->addTransformation(new Translate(0.5f, 0.0f, 0.0f));
+    tMoon2->addTransformation(new DynamicRotate(glm::radians(80.0f), 0.0f, 1.0f, 0.0f));
+    tMoon2->addTransformation(new Translate(0.15f, 0.0f, 0.0f));
+    tMoon2->addTransformation(new Scale(0.04f));
+    scene6->addObject(new DrawableObject(mMoon, spBasic, tMoon2));
 
     scenes.push_back(scene6);
 }
 
 void Application::run()
 {
-    Renderer renderer(window, scenes, currentSceneIndex);
+    Renderer renderer(window, scenes, currentSceneIndex, camera);
     renderer.run();
 }

@@ -16,6 +16,8 @@ public:
     ~ShaderManager();
 
     ShaderProgram* createProgram(const char* vertexPath, const char* fragmentPath);
+
+    void clear();
 };
 
 #endif

@@ -12,7 +12,7 @@ void DrawableObject::setTransformation(Transformation* trans)
 
 void DrawableObject::draw() const
 {
-    shaderProgram->setShaderProgram();
+    shaderProgram->useProgram();
 
     if (transformation != nullptr) 
     {
@@ -22,6 +22,8 @@ void DrawableObject::draw() const
     {
         shaderProgram->setUniform("modelMatrix", glm::mat4(1.0f));
     }
+
+    shaderProgram->setUniform("time", static_cast<float>(glfwGetTime()));
 
     model->draw();
 }

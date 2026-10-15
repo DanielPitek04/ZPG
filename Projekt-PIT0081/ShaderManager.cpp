@@ -1,9 +1,23 @@
 #include "ShaderManager.h"
 
-ShaderManager::~ShaderManager() 
+ShaderManager::~ShaderManager()
 {
-    for (auto sp : shaderPrograms) delete sp;
-    for (auto sh : shaders) delete sh;
+    clear(); 
+}
+
+void ShaderManager::clear()
+{
+    for (auto sp : shaderPrograms)
+    {
+        delete sp;
+    }
+    shaderPrograms.clear();
+
+    for (auto sh : shaders)
+    {
+        delete sh;
+    }
+    shaders.clear();
 }
 
 ShaderProgram* ShaderManager::createProgram(const char* vertexPath, const char* fragmentPath) 

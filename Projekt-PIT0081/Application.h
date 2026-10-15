@@ -10,15 +10,18 @@
 #include "Shader.h"
 #include "DrawableObject.h"
 #include "ShaderManager.h"
+#include "Camera.h"
+#include "ResourceManager.h"
 
-class Application 
+class Application
 {
 private:
     GLFWwindow* window;
     int currentSceneIndex;
     std::vector<Scene*> scenes;
-    std::vector<Model*> models;
+	ResourceManager resourceManager;
     ShaderManager shaderManager;
+    Camera* camera;
 
     void createModels();
 
@@ -27,8 +30,7 @@ public:
     ~Application();
 
     void initialization();
-    void createScenes(); 
+    void createScenes();
     void run();
 };
-
 #endif

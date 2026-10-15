@@ -1,6 +1,8 @@
 #ifndef DRAWABLE_OBJECT_H
 #define DRAWABLE_OBJECT_H
 
+#include <glad/gl.h>
+#include <GLFW/glfw3.h>
 #include "Model.h"
 #include "ShaderProgram.h"
 #include "Transformation.h"
