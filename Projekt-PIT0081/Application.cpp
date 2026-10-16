@@ -237,21 +237,6 @@ void Application::createScenes()
         scene3->addObject(new DrawableObject(mBush, spBush, tBush));
     }
 
-    CompositeTransformation* tGift1 = new CompositeTransformation();
-    tGift1->addTransformation(new Translate(-0.5f, -0.5f, -1.0f));
-    tGift1->addTransformation(new Scale(0.1f));
-    scene3->addObject(new DrawableObject(mGift, spGift, tGift1));
-
-    CompositeTransformation* tGift2 = new CompositeTransformation();
-    tGift2->addTransformation(new Translate(0.0f, -0.5f, -1.5f));
-    tGift2->addTransformation(new Scale(0.1f));
-    scene3->addObject(new DrawableObject(mGift, spGift, tGift2));
-
-    CompositeTransformation* tGift3 = new CompositeTransformation();
-    tGift3->addTransformation(new Translate(0.5f, -0.5f, -1.0f));
-    tGift3->addTransformation(new Scale(0.1f));
-    scene3->addObject(new DrawableObject(mGift, spGift, tGift3));
-
     CompositeTransformation* tPillar1 = new CompositeTransformation();
     tPillar1->addTransformation(new Translate(6.5f, -0.1f, 0.0f));
     tPillar1->addTransformation(new Rotate(glm::radians(-90.0f), 1.0f, 0.0f, 0.0f));
