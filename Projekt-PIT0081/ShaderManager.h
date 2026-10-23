@@ -15,7 +15,7 @@ public:
     ShaderManager() = default;
     ~ShaderManager();
 
-    ShaderProgram* createProgram(const char* vertexPath, const char* fragmentPath);
+    ShaderProgram* createProgram(const char* vertexPath,const char* fragmentPath, Camera* camera = nullptr);
 
     void clear();
 };

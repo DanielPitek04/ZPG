@@ -1,4 +1,5 @@
 #include "ShaderManager.h"
+#include "Camera.h"
 
 ShaderManager::~ShaderManager()
 {
@@ -20,7 +21,7 @@ void ShaderManager::clear()
     shaders.clear();
 }
 
-ShaderProgram* ShaderManager::createProgram(const char* vertexPath, const char* fragmentPath) 
+ShaderProgram* ShaderManager::createProgram(const char* vertexPath, const char* fragmentPath, Camera* camera)
 {
     Shader* vs = new Shader(GL_VERTEX_SHADER, vertexPath);
     Shader* fs = new Shader(GL_FRAGMENT_SHADER, fragmentPath);
@@ -30,6 +31,11 @@ ShaderProgram* ShaderManager::createProgram(const char* vertexPath, const char* 
 
     ShaderProgram* sp = new ShaderProgram(vs, fs);
     shaderPrograms.push_back(sp);
+
+    if (camera != nullptr)
+    {
+        camera->addObserver(sp);
+    }
 
     return sp;
 }

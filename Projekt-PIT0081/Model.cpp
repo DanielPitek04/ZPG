@@ -1,8 +1,9 @@
 #include "Model.h"
 
-Model::Model(const float* vertices, size_t size, int floatsPerVertex) : vao(0), vbo(0), vertexCount(0), floatsPerVertex(floatsPerVertex)
+Model::Model(const float* vertices, size_t size, int floatsPerVertex, bool normalFirst)
+    : vao(0), vbo(0), vertexCount(0), floatsPerVertex(floatsPerVertex)
 {
-    vertexCount = size / (floatsPerVertex * sizeof(float));
+    vertexCount = static_cast<int>(size / (floatsPerVertex * sizeof(float)));
 
     glGenBuffers(1, &vbo);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -12,28 +13,42 @@ Model::Model(const float* vertices, size_t size, int floatsPerVertex) : vao(0), 
     glBindVertexArray(vao);
 
     glEnableVertexAttribArray(0);
-    glEnableVertexAttribArray(1);
-
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, floatsPerVertex * sizeof(float), (GLvoid*)0);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, floatsPerVertex * sizeof(float), (GLvoid*)(3 * sizeof(float)));
+
+    glEnableVertexAttribArray(1);
 
     if (floatsPerVertex >= 9)
     {
         glEnableVertexAttribArray(2);
-        glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, floatsPerVertex * sizeof(float), (GLvoid*)(6 * sizeof(float)));
+
+        if (normalFirst)
+        {
+            // position, normal, color — clock.h
+            glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, floatsPerVertex * sizeof(float), (GLvoid*)(3 * sizeof(float)));
+            glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, floatsPerVertex * sizeof(float), (GLvoid*)(6 * sizeof(float)));
+        }
+        else
+        {
+            // position, color, normal
+            glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, floatsPerVertex * sizeof(float), (GLvoid*)(6 * sizeof(float)));
+            glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, floatsPerVertex * sizeof(float), (GLvoid*)(3 * sizeof(float)));
+        }
+    }
+    else
+    {
+        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, floatsPerVertex * sizeof(float), (GLvoid*)(3 * sizeof(float)));
     }
 
     glBindVertexArray(0);
 }
 
-Model::~Model() 
+Model::~Model()
 {
     glDeleteVertexArrays(1, &vao);
     glDeleteBuffers(1, &vbo);
 }
 
-void Model::draw() const 
+void Model::draw() const
 {
     glBindVertexArray(vao);
     glDrawArrays(GL_TRIANGLES, 0, vertexCount);

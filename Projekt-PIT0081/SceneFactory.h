@@ -1,0 +1,17 @@
+#ifndef SCENE_FACTORY_H
+#define SCENE_FACTORY_H
+
+#include "Scene.h"
+#include "ResourceManager.h"
+#include "ShaderManager.h"
+#include "Camera.h"
+#include <vector>
+
+class SceneFactory
+{
+public:
+    static void createModels(ResourceManager& rm);
+    static std::vector<Scene*> createScenes(ResourceManager& rm, ShaderManager& sm, Camera* camera);
+};
+
+#endif 

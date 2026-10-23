@@ -2,10 +2,10 @@
 
 in vec3 fragNormal;
 in vec3 baseColor;
-out vec4 FragColor;
+out vec4 fragColor;
 
 void main()
 {
     float shade = 0.3 + 0.7 * abs(fragNormal.y);
-    FragColor = vec4(shade * baseColor, 1.0);
+    fragColor = vec4(shade * baseColor, 1.0);
 }

@@ -1,8 +1,9 @@
 #ifndef DRAWABLE_OBJECT_H
 #define DRAWABLE_OBJECT_H
 
-#include <glad/gl.h>
+#include <glad/gl.h>        
 #include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
 #include "Model.h"
 #include "ShaderProgram.h"
 #include "Transformation.h"
@@ -13,13 +14,14 @@ private:
     Model* model;
     ShaderProgram* shaderProgram;
     Transformation* transformation;
+    glm::vec3 objectColor;
 
 public:
-    DrawableObject(Model* model, ShaderProgram* shaderProgram, Transformation* transformation = nullptr);
+    DrawableObject(Model* model, ShaderProgram* shaderProgram, Transformation* transformation, glm::vec3 color = glm::vec3(0.385f, 0.647f, 0.812f));
     ~DrawableObject();
 
     void setTransformation(Transformation* trans);
-
+    void setColor(const glm::vec3& color);
     void draw() const;
 };
 

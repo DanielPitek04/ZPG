@@ -46,6 +46,15 @@ void ShaderProgram::setUniform(const char* name, const glm::mat4& matrix) const
     }
 }
 
+void ShaderProgram::setUniform(const char* name, const glm::vec3& vec) const
+{
+    GLint loc = glGetUniformLocation(id, name);
+    if (loc != -1)
+    {
+        glUniform3fv(loc, 1, glm::value_ptr(vec));
+    }
+}
+
 void ShaderProgram::setUniform(const char* name, float val) const
 {
     GLint loc = glGetUniformLocation(id, name);
@@ -55,12 +64,23 @@ void ShaderProgram::setUniform(const char* name, float val) const
     }
 }
 
+void ShaderProgram::setUniform(const char* name, int val) const
+{
+    GLint loc = glGetUniformLocation(id, name);
+    if (loc != -1)
+    {
+        glUniform1i(loc, val);
+    }
+}
+
 void ShaderProgram::updateCamera(const Camera* camera)
 {
     useProgram();
 
     setUniform("viewMatrix", camera->getViewMatrix());
     setUniform("projectionMatrix", camera->getProjectionMatrix());
+
+    setUniform("cameraPosition", camera->getPosition());
 
     unuseProgram();
 }

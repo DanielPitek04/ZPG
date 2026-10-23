@@ -50,6 +50,11 @@ glm::mat4 Camera::getProjectionMatrix() const
     return projectMatrix;
 }
 
+glm::vec3 Camera::getPosition() const
+{
+    return eye;
+}
+
 void Camera::moveForward(float distance)
 {
     eye += distance * glm::normalize(target);

@@ -63,12 +63,14 @@ void Renderer::run()
             glfwSetWindowShouldClose(window, true);
         }
 
-        if (glfwGetKey(window, GLFW_KEY_1) == GLFW_PRESS) { currentSceneIndex = 0; }
-        if (glfwGetKey(window, GLFW_KEY_2) == GLFW_PRESS) { currentSceneIndex = 1; }
-        if (glfwGetKey(window, GLFW_KEY_3) == GLFW_PRESS) { currentSceneIndex = 2; }
-        if (glfwGetKey(window, GLFW_KEY_4) == GLFW_PRESS) { currentSceneIndex = 3; }
-        if (glfwGetKey(window, GLFW_KEY_5) == GLFW_PRESS) { currentSceneIndex = 4; }
-        if (glfwGetKey(window, GLFW_KEY_6) == GLFW_PRESS) { currentSceneIndex = 5; }
+        for (int i = 0; i < 8; ++i)
+        {
+            int key = GLFW_KEY_1 + i;
+            if (glfwGetKey(window, key) == GLFW_PRESS)
+            {
+                currentSceneIndex = i;
+            }
+        }
 
         if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) { camera->moveForward(distance); }
         if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) { camera->moveForward(-distance); }
