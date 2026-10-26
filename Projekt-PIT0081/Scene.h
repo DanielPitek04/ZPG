@@ -4,7 +4,7 @@
 #include <vector>
 #include "DrawableObject.h"
 
-class Scene 
+class Scene
 {
 private:
     std::vector<DrawableObject*> objects;

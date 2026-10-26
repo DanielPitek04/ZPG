@@ -6,9 +6,9 @@
 class Transformation
 {
 public:
-    virtual ~Transformation() = default;
+    virtual ~Transformation();
 
     virtual glm::mat4 getMatrix() const = 0;
 };
 
-#endif
+#endif 

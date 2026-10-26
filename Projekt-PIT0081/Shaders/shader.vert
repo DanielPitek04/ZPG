@@ -1,7 +1,8 @@
 #version 330 core
+
 layout(location = 0) in vec3 position;
-layout(location = 1) in vec3 normal; 
-layout(location = 2) in vec3 color;  
+layout(location = 1) in vec3 normal;
+layout(location = 2) in vec3 color;
 
 uniform mat4 modelMatrix;
 uniform mat4 viewMatrix;
@@ -13,10 +14,12 @@ out vec3 vertexColor;
 
 void main()
 {
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    worldPosition = wp.xyz / wp.w;
-    mat3 normalMatrix = mat3(transpose(inverse(modelMatrix)));
+    vec4 worldPos = modelMatrix * vec4(position, 1.0);
+
+    worldPosition = worldPos.xyz;
+    mat3 normalMatrix = transpose(inverse(mat3(modelMatrix)));
     worldNormal = normalize(normalMatrix * normal);
     vertexColor = color;
-    gl_Position = projectionMatrix * viewMatrix * wp;
+
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
 }

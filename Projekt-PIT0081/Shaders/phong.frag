@@ -14,7 +14,13 @@ uniform float specularStrength = 0.5;
 
 out vec4 fragColor;
 
-void main(void)
+float attenuation(float d, float c, float l, float q)
+{
+    float att = 1.0 / (c + l * d + q * d * d);
+    return clamp(att, 0.0, 1.0);
+}
+
+void main()
 {
     vec3 baseColor;
     if (useVertexColor == 1)
@@ -30,17 +36,23 @@ void main(void)
     vec3 lightVector  = normalize(lightPosition - worldPosition);
     vec3 viewVector   = normalize(cameraPosition - worldPosition);
 
-    float dotLN   = max(dot(lightVector, normalVector), 0.0);
-    vec3 ambient  = 0.1 * baseColor;
-    vec3 diffuse  = dotLN * lightColor * baseColor;
+    float dotLN = max(dot(normalVector, lightVector), 0.0);
+
+    vec3 ambient = 0.1 * baseColor;
+    vec3 diffuse = dotLN * lightColor * baseColor;
 
     float spec = 0.0;
+
     if (dotLN > 0.0)
     {
         vec3 reflectVector = reflect(-lightVector, normalVector);
         spec = pow(max(dot(viewVector, reflectVector), 0.0), shininess);
     }
+
     vec3 specular = specularStrength * spec * lightColor;
 
-    fragColor = vec4(ambient + diffuse + specular, 1.0);
+    float dist = length(lightPosition - worldPosition);
+    float att = attenuation(dist, 1.0, 0.09, 0.032);
+
+    fragColor = vec4(ambient + (diffuse + specular) * att, 1.0);
 }
