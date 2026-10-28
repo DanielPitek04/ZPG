@@ -14,7 +14,7 @@ class Renderer
 private:
     GLFWwindow* window;
     std::vector<Scene*>& scenes;
-    int& currentSceneIndex;
+    int currentSceneIndex = 0;
     Camera* camera;
 
     double lastX = 400.0;
@@ -25,7 +25,7 @@ private:
     static void window_size_callback(GLFWwindow* window, int width, int height);
 
 public:
-    Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, int& currentSceneIndex, Camera* camera);
+    Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, Camera* camera);
     
     void run();
 };

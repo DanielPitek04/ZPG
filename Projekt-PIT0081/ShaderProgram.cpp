@@ -1,5 +1,6 @@
 #include "ShaderProgram.h"
 #include "Camera.h"
+#include "Light.h"
 #include <iostream>
 
 ShaderProgram::ShaderProgram(Shader* vertexShader, Shader* fragmentShader) : id(0)
@@ -46,6 +47,15 @@ void ShaderProgram::setUniform(const char* name, const glm::mat4& matrix) const
     }
 }
 
+void ShaderProgram::setUniform(const char* name, const glm::mat3& matrix) const
+{
+    GLint loc = glGetUniformLocation(id, name);
+    if (loc != -1)
+    {
+        glUniformMatrix3fv(loc, 1, GL_FALSE, glm::value_ptr(matrix));
+    }
+}
+
 void ShaderProgram::setUniform(const char* name, const glm::vec3& vec) const
 {
     GLint loc = glGetUniformLocation(id, name);
@@ -81,6 +91,17 @@ void ShaderProgram::updateCamera(const Camera* camera)
     setUniform("projectionMatrix", camera->getProjectionMatrix());
 
     setUniform("cameraPosition", camera->getPosition());
+
+    unuseProgram();
+}
+
+void ShaderProgram::updateLight(const Light* light)
+{
+    useProgram();
+
+    setUniform("lightPosition", light->getPosition());
+    setUniform("lightColor", light->getColor());
+    setUniform("attenuationCoeffs", light->getAttenuation());
 
     unuseProgram();
 }

@@ -1,9 +1,7 @@
 #include "DrawableObject.h"
 
 DrawableObject::DrawableObject(Model* model, ShaderProgram* shaderProgram, Transformation* transformation, glm::vec3 color)
-    : model(model), shaderProgram(shaderProgram), transformation(transformation), objectColor(color)
-{
-}
+    : model(model), shaderProgram(shaderProgram), transformation(transformation), objectColor(color) {}
 
 DrawableObject::~DrawableObject() {}
 
@@ -26,14 +24,15 @@ void DrawableObject::draw() const
 
     shaderProgram->useProgram();
 
-    if (transformation != nullptr) 
+    glm::mat4 modelMatrix(1.0f);
+    if (transformation != nullptr)
     {
-        shaderProgram->setUniform("modelMatrix", transformation->getMatrix());
+        modelMatrix = transformation->getMatrix();
     }
-    else 
-    {
-        shaderProgram->setUniform("modelMatrix", glm::mat4(1.0f));
-    }
+    shaderProgram->setUniform("modelMatrix", modelMatrix);
+
+    glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(modelMatrix)));
+    shaderProgram->setUniform("normalMatrix", normalMatrix);
 
     if (model->hasColor())
     {

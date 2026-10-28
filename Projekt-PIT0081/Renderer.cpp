@@ -1,7 +1,7 @@
 #include "Renderer.h"
 
-Renderer::Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, int& currentSceneIndex, Camera* camera)
-    : window(window), scenes(scenes), currentSceneIndex(currentSceneIndex), camera(camera) 
+Renderer::Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, Camera* camera)
+    : window(window), scenes(scenes), camera(camera)
 {
     glfwSetWindowUserPointer(window, this);
     glfwSetCursorPosCallback(window, Renderer::cursor_callback);
@@ -63,7 +63,7 @@ void Renderer::run()
             glfwSetWindowShouldClose(window, true);
         }
 
-        for (int i = 0; i < 8; ++i)
+        for (int i = 0; i < scenes.size() && i < 9; ++i)
         {
             int key = GLFW_KEY_1 + i;
             if (glfwGetKey(window, key) == GLFW_PRESS)
@@ -73,8 +73,8 @@ void Renderer::run()
         }
 
         if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) { camera->moveForward(distance); }
-        if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) { camera->moveForward(-distance); }
-        if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) { camera->moveRight(-distance); }
+        if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) { camera->moveBackward(distance); }
+        if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) { camera->moveLeft(distance); }
         if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) { camera->moveRight(distance); }
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

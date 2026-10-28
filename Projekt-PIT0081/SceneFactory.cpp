@@ -6,6 +6,7 @@
 #include "CompositeTransformation.h"
 #include "DrawableObject.h"
 
+
 #include "Models/sphere.h" 
 #include "Models/PIT0081.h"
 #include "Models/tree.h"  
@@ -47,7 +48,7 @@ void SceneFactory::createModels(ResourceManager& rm)
     rm.addModel(new Model(mars, sizeof(mars), 9));
 }
 
-std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManager& sm, Camera* camera)
+std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManager& sm, Camera* camera, Light* light)
 {
     srand(static_cast<unsigned int>(time(nullptr)));
     std::vector<Scene*> scenes;
@@ -85,6 +86,14 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     spUI->useProgram();
     spUI->setUniform("viewMatrix", glm::mat4(1.0f));
     spUI->setUniform("projectionMatrix", glm::mat4(1.0f));
+
+    light->setPosition(glm::vec3(0.0f, 0.0f, 0.0f));       
+    light->setColor(glm::vec3(1.0f, 1.0f, 1.0f));          
+    light->setAttenuation(1.0f, 0.09f, 0.032f);
+
+    light->attach(spLambert);
+    light->attach(spPhong);
+    light->attach(spBlinn);
 
     CompositeTransformation* tLoginHUD = new CompositeTransformation();
     tLoginHUD->addTransformation(new Translate(0.75f, 0.8f, 0.0f));

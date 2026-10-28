@@ -5,13 +5,14 @@
 #include "ResourceManager.h"
 #include "ShaderManager.h"
 #include "Camera.h"
+#include "Light.h"
 #include <vector>
 
 class SceneFactory
 {
 public:
     static void createModels(ResourceManager& rm);
-    static std::vector<Scene*> createScenes(ResourceManager& rm, ShaderManager& sm, Camera* camera);
+    static std::vector<Scene*> createScenes(ResourceManager& rm, ShaderManager& sm, Camera* camera, Light* light);
 };
 
 #endif 

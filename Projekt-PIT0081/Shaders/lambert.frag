@@ -5,15 +5,16 @@ in vec3 worldNormal;
 in vec3 vertexColor;
 
 uniform int  useVertexColor = 0;
-uniform vec3 objectColor    = vec3(0.385, 0.647, 0.812);
-uniform vec3 lightPosition  = vec3(0.0);
-uniform vec3 lightColor     = vec3(1.0);
+uniform vec3 objectColor;
+uniform vec3 attenuationCoeffs;
+uniform vec3 lightPosition;
+uniform vec3 lightColor;
 
 out vec4 fragColor;
 
-float attenuation(float d, float c, float l, float q)
+float attenuation(float d, vec3 coeffs)
 {
-    float att = 1.0 / (c + l * d + q * d * d);
+    float att = 1.0 / (coeffs.x + coeffs.y * d + coeffs.z * d * d);
     return clamp(att, 0.0, 1.0);
 }
 
@@ -35,7 +36,7 @@ void main()
     float diffuseFactor = max(dot(normalVector, lightVector), 0.0);
 
     float dist = length(lightPosition - worldPosition);
-    float att = attenuation(dist, 1.0, 0.09, 0.032);
+    float att = attenuation(dist, attenuationCoeffs);
 
     vec3 ambient = 0.1 * baseColor;
     vec3 diffuse = diffuseFactor * lightColor * baseColor;

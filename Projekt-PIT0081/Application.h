@@ -8,16 +8,17 @@
 #include "ResourceManager.h"
 #include "ShaderManager.h"
 #include "Camera.h"
+#include "Light.h"
 
 class Application
 {
 private:
     GLFWwindow* window;
-    int currentSceneIndex;
     std::vector<Scene*> scenes;
     ResourceManager resourceManager;
     ShaderManager shaderManager;
     Camera* camera;
+    Light* light;
 
 public:
     Application();

@@ -7,9 +7,10 @@
 #include <cstdlib>
 #include <ctime>
 
-Application::Application() : window(nullptr), currentSceneIndex(0) 
+Application::Application() : window(nullptr)
 {
     camera = new Camera();
+    light = new Light();
 }
 
 Application::~Application()
@@ -21,6 +22,7 @@ Application::~Application()
     scenes.clear();
 
     delete camera;
+    delete light;
 
     shaderManager.clear();
     resourceManager.clear();
@@ -80,11 +82,11 @@ void Application::initialization()
 
 void Application::createScenes()
 {
-    scenes = SceneFactory::createScenes(resourceManager, shaderManager, camera);
+    scenes = SceneFactory::createScenes(resourceManager, shaderManager, camera, light);
 }
 
 void Application::run()
 {
-    Renderer renderer(window, scenes, currentSceneIndex, camera);
+    Renderer renderer(window, scenes, camera);
     renderer.run();
 }
