@@ -4,14 +4,15 @@ in vec3 worldPosition;
 in vec3 worldNormal;
 in vec3 vertexColor;
 
-uniform int   useVertexColor   = 0;
+uniform int   useVertexColor;
 uniform vec3  objectColor;
 uniform vec3  lightPosition;
 uniform vec3  lightColor;
 uniform vec3  cameraPosition;
 uniform vec3  attenuationCoeffs;
-uniform float shininess        = 32.0;
-uniform float specularStrength = 0.5;
+uniform float shininess;
+uniform float specularStrength;
+uniform float ambientStrength;
 
 out vec4 fragColor;
 
@@ -39,7 +40,7 @@ void main()
 
     float dotLN = max(dot(normalVector, lightVector), 0.0);
 
-    vec3 ambient = 0.1 * baseColor;
+    vec3 ambient = ambientStrength * lightColor * baseColor;
     vec3 diffuse = dotLN * lightColor * baseColor;
 
     float spec = 0.0;

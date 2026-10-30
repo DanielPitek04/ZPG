@@ -1,7 +1,11 @@
 #include "DrawableObject.h"
+#include <GLFW/glfw3.h>      
 
 DrawableObject::DrawableObject(Model* model, ShaderProgram* shaderProgram, Transformation* transformation, glm::vec3 color)
-    : model(model), shaderProgram(shaderProgram), transformation(transformation), objectColor(color) {}
+    : model(model), shaderProgram(shaderProgram), transformation(transformation)
+{
+    material.color = color;
+}
 
 DrawableObject::~DrawableObject() {}
 
@@ -12,7 +16,17 @@ void DrawableObject::setTransformation(Transformation* trans)
 
 void DrawableObject::setColor(const glm::vec3& color)
 {
-    objectColor = color;
+    material.color = color;
+}
+
+void DrawableObject::setMaterial(const Material& m)
+{
+    material = m;
+}
+
+Material& DrawableObject::getMaterial()
+{
+    return material;
 }
 
 void DrawableObject::draw() const
@@ -24,15 +38,7 @@ void DrawableObject::draw() const
 
     shaderProgram->useProgram();
 
-    glm::mat4 modelMatrix(1.0f);
-    if (transformation != nullptr)
-    {
-        modelMatrix = transformation->getMatrix();
-    }
-    shaderProgram->setUniform("modelMatrix", modelMatrix);
-
-    glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(modelMatrix)));
-    shaderProgram->setUniform("normalMatrix", normalMatrix);
+    material.apply(shaderProgram);
 
     if (model->hasColor())
     {
@@ -42,7 +48,14 @@ void DrawableObject::draw() const
     {
         shaderProgram->setUniform("useVertexColor", 0);
     }
-    shaderProgram->setUniform("objectColor", objectColor);
+
+    glm::mat4 modelMatrix(1.0f);
+    if (transformation != nullptr) { modelMatrix = transformation->getMatrix(); }
+    shaderProgram->setUniform("modelMatrix", modelMatrix);
+
+    glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(modelMatrix)));
+    shaderProgram->setUniform("normalMatrix", normalMatrix);
+
     shaderProgram->setUniform("time", static_cast<float>(glfwGetTime()));
 
     model->draw();

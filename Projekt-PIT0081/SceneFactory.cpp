@@ -5,7 +5,7 @@
 #include "Scale.h"
 #include "CompositeTransformation.h"
 #include "DrawableObject.h"
-
+#include "Material.h"
 
 #include "Models/sphere.h" 
 #include "Models/PIT0081.h"
@@ -48,7 +48,30 @@ void SceneFactory::createModels(ResourceManager& rm)
     rm.addModel(new Model(mars, sizeof(mars), 9));
 }
 
-std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManager& sm, Camera* camera, Light* light)
+void SceneFactory::mainSceneLight(Light* light, ShaderProgram* spAmbient, ShaderProgram* spLambert, ShaderProgram* spPhong, ShaderProgram* spBlinn)
+{
+    light->setPosition(glm::vec3(0.0f, 0.0f, 0.0f));
+    light->setColor(glm::vec3(1.0f, 1.0f, 1.0f));
+    light->setAttenuation(1.0f, 0.09f, 0.032f);
+
+    light->attach(spAmbient);
+    light->attach(spLambert);
+    light->attach(spPhong);
+    light->attach(spBlinn);
+}
+
+void SceneFactory::forestSceneLight(Light* forestLight, ShaderProgram* spTree, ShaderProgram* spClock, ShaderProgram* spForestLambert)
+{
+    forestLight->setPosition(glm::vec3(0.0f, -0.2f, 0.0f));
+    forestLight->setColor(glm::vec3(1.0f, 0.85f, 0.3f));
+    forestLight->setAttenuation(1.0f, 1.2f, 2.5f);
+
+    forestLight->attach(spTree);
+    forestLight->attach(spClock);
+    forestLight->attach(spForestLambert);
+}
+
+std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManager& sm, Camera* camera, Light* light, Light* forestLight)
 {
     srand(static_cast<unsigned int>(time(nullptr)));
     std::vector<Scene*> scenes;
@@ -72,28 +95,20 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     Model* mMars = rm.getModel(14);
 
     ShaderProgram* spBasic = sm.createProgram("shaders/basic.vert", "shaders/basic.frag", camera);
-    ShaderProgram* spBush = sm.createProgram("shaders/bushes.vert", "shaders/bushes.frag", camera);
     ShaderProgram* spGift = sm.createProgram("shaders/gift.vert", "shaders/gift.frag", camera);
     ShaderProgram* spTree = sm.createProgram("shaders/tree.vert", "shaders/tree.frag", camera);
-    ShaderProgram* spGround = sm.createProgram("shaders/plain.vert", "shaders/plain.frag", camera);
     ShaderProgram* spClock = sm.createProgram("shaders/clock.vert", "shaders/clock.frag", camera);
-    ShaderProgram* spPillar = sm.createProgram("shaders/pillar.vert", "shaders/pillar.frag", camera);
     ShaderProgram* spAmbient = sm.createProgram("shaders/shader.vert", "shaders/ambient.frag", camera);
     ShaderProgram* spLambert = sm.createProgram("shaders/shader.vert", "shaders/lambert.frag", camera);
     ShaderProgram* spPhong = sm.createProgram("shaders/shader.vert", "shaders/phong.frag", camera);
     ShaderProgram* spBlinn = sm.createProgram("shaders/shader.vert", "shaders/blinn.frag", camera);
+    ShaderProgram* spForestLambert = sm.createProgram("shaders/shader.vert", "shaders/lambert.frag", camera);
     ShaderProgram* spUI = sm.createProgram("shaders/basic.vert", "shaders/basic.frag");
     spUI->useProgram();
     spUI->setUniform("viewMatrix", glm::mat4(1.0f));
     spUI->setUniform("projectionMatrix", glm::mat4(1.0f));
 
-    light->setPosition(glm::vec3(0.0f, 0.0f, 0.0f));       
-    light->setColor(glm::vec3(1.0f, 1.0f, 1.0f));          
-    light->setAttenuation(1.0f, 0.09f, 0.032f);
-
-    light->attach(spLambert);
-    light->attach(spPhong);
-    light->attach(spBlinn);
+    mainSceneLight(light, spAmbient, spLambert, spPhong, spBlinn);
 
     CompositeTransformation* tLoginHUD = new CompositeTransformation();
     tLoginHUD->addTransformation(new Translate(0.75f, 0.8f, 0.0f));
@@ -125,15 +140,28 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     // 3rd Scene: Trees and Bushes with Sun
     Scene* scene3 = new Scene();
 
+    forestSceneLight(forestLight, spTree, spClock, spForestLambert);
+
+    CompositeTransformation* tFirefly = new CompositeTransformation();
+    tFirefly->addTransformation(new Translate(0.0f, -0.2f, 0.0f));
+    tFirefly->addTransformation(new Scale(0.02f));
+    DrawableObject* fireflyObj = new DrawableObject(mSphere, spAmbient, tFirefly, glm::vec3(1.0f, 1.0f, 0.0f));
+    fireflyObj->getMaterial().ambientStrength = 1.0f;
+    scene3->addObject(fireflyObj);
+
     CompositeTransformation* tGround = new CompositeTransformation();
     tGround->addTransformation(new Translate(0.0f, -0.5f, 0.0f));
     tGround->addTransformation(new Scale(8.0f));
-    scene3->addObject(new DrawableObject(mGround, spGround, tGround));
+    DrawableObject* groundObj = new DrawableObject(mGround, spForestLambert, tGround, glm::vec3(0.1f, 0.4f, 0.1f));
+    groundObj->getMaterial().ambientStrength = 0.02f; 
+    scene3->addObject(groundObj);
 
     CompositeTransformation* tMoon1 = new CompositeTransformation();
     tMoon1->addTransformation(new Translate(0.0f, 3.5f, -8.0f));
     tMoon1->addTransformation(new Scale(0.5f));
-    scene3->addObject(new DrawableObject(mMoon, spAmbient, tMoon1));
+    DrawableObject* moonObj = new DrawableObject(mMoon, spAmbient, tMoon1, glm::vec3(0.9f, 0.9f, 0.85f));
+    moonObj->getMaterial().ambientStrength = 0.5f;
+    scene3->addObject(moonObj);
 
     for (int i = 0; i < 150; i++)
     {
@@ -175,15 +203,18 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
         tBush->addTransformation(new Translate(x, -0.5f, z));
         tBush->addTransformation(new Rotate(glm::radians(rotAngle), 0.0f, 1.0f, 0.0f));
         tBush->addTransformation(new Scale(scale));
-
-        scene3->addObject(new DrawableObject(mBush, spBush, tBush));
+        DrawableObject* bushObj = new DrawableObject(mBush, spForestLambert, tBush, glm::vec3(0.05f, 0.3f, 0.05f));
+        bushObj->getMaterial().ambientStrength = 0.02f;
+        scene3->addObject(bushObj);
     }
 
     CompositeTransformation* tPillar1 = new CompositeTransformation();
     tPillar1->addTransformation(new Translate(6.5f, -0.1f, 0.0f));
     tPillar1->addTransformation(new Rotate(glm::radians(-90.0f), 1.0f, 0.0f, 0.0f));
     tPillar1->addTransformation(new Scale(0.45f, 0.45f, 0.4f));
-    scene3->addObject(new DrawableObject(mPillar, spPillar, tPillar1));
+    DrawableObject* pillarObj1 = new DrawableObject(mPillar, spForestLambert, tPillar1, glm::vec3(0.3f, 0.3f, 0.3f));
+    pillarObj1->getMaterial().ambientStrength = 0.02f; 
+    scene3->addObject(pillarObj1);
 
     CompositeTransformation* tClock1 = new CompositeTransformation();
     tClock1->addTransformation(new Translate(6.5f, 0.01f, 0.02f));
@@ -195,7 +226,9 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     tPillar2->addTransformation(new Translate(-6.5f, -0.1f, 2.0f));
     tPillar2->addTransformation(new Rotate(glm::radians(-90.0f), 1.0f, 0.0f, 0.0f));
     tPillar2->addTransformation(new Scale(0.45f, 0.45f, 0.4f));
-    scene3->addObject(new DrawableObject(mPillar, spPillar, tPillar2));
+    DrawableObject* pillarObj2 = new DrawableObject(mPillar, spForestLambert, tPillar2, glm::vec3(0.3f, 0.3f, 0.3f));
+    pillarObj2->getMaterial().ambientStrength = 0.02f;
+    scene3->addObject(pillarObj2);
 
     CompositeTransformation* tClock2 = new CompositeTransformation();
     tClock2->addTransformation(new Translate(-6.5f, 0.01f, 2.02f));
@@ -249,7 +282,9 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     CompositeTransformation* tSun = new CompositeTransformation();
     tSun->addTransformation(new DynamicRotate(glm::radians(20.0f), 0.0f, 1.0f, 0.0f));
     tSun->addTransformation(new Scale(0.2f));
-    scene6->addObject(new DrawableObject(mSun, spAmbient, tSun));
+    DrawableObject* sunObj = new DrawableObject(mSun, spAmbient, tSun);
+    sunObj->getMaterial().ambientStrength = 1.0f;
+    scene6->addObject(sunObj);
 
     CompositeTransformation* tUFO = new CompositeTransformation();
     tUFO->addTransformation(new DynamicRotate(glm::radians(35.0f), 0.0f, 1.0f, 0.0f));
@@ -289,7 +324,9 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     CompositeTransformation* tSphere7_1 = new CompositeTransformation();
     tSphere7_1->addTransformation(new Translate(-1.8f, 0.0f, -1.5f));
     tSphere7_1->addTransformation(new Scale(0.35f));
-    scene7->addObject(new DrawableObject(mSphere, spAmbient, tSphere7_1));
+    DrawableObject* sphere7_1 = new DrawableObject(mSphere, spAmbient, tSphere7_1);
+    sphere7_1->getMaterial().ambientStrength = 1.0f;
+    scene7->addObject(sphere7_1);
 
     CompositeTransformation* tSphere7_2 = new CompositeTransformation();
     tSphere7_2->addTransformation(new Translate(-0.6f, 0.0f, -1.5f));

@@ -7,6 +7,7 @@
 #include "Model.h"
 #include "ShaderProgram.h"
 #include "Transformation.h"
+#include "Material.h"
 
 class DrawableObject 
 {
@@ -14,7 +15,7 @@ private:
     Model* model;
     ShaderProgram* shaderProgram;
     Transformation* transformation;
-    glm::vec3 objectColor;
+    Material material;
 
 public:
     DrawableObject(Model* model, ShaderProgram* shaderProgram, Transformation* transformation, glm::vec3 color = glm::vec3(0.385f, 0.647f, 0.812f));
@@ -22,6 +23,8 @@ public:
 
     void setTransformation(Transformation* trans);
     void setColor(const glm::vec3& color);
+    void setMaterial(const Material& m);
+    Material& getMaterial();
     void draw() const;
 };
 

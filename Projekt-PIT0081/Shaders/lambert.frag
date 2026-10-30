@@ -4,11 +4,12 @@ in vec3 worldPosition;
 in vec3 worldNormal;
 in vec3 vertexColor;
 
-uniform int  useVertexColor = 0;
-uniform vec3 objectColor;
-uniform vec3 attenuationCoeffs;
-uniform vec3 lightPosition;
-uniform vec3 lightColor;
+uniform int   useVertexColor;
+uniform vec3  objectColor;
+uniform vec3  attenuationCoeffs;
+uniform vec3  lightPosition;
+uniform vec3  lightColor;
+uniform float ambientStrength;
 
 out vec4 fragColor;
 
@@ -38,7 +39,7 @@ void main()
     float dist = length(lightPosition - worldPosition);
     float att = attenuation(dist, attenuationCoeffs);
 
-    vec3 ambient = 0.1 * baseColor;
+    vec3 ambient = ambientStrength * lightColor * baseColor;
     vec3 diffuse = diffuseFactor * lightColor * baseColor;
 
     fragColor = vec4(ambient + diffuse * att, 1.0);

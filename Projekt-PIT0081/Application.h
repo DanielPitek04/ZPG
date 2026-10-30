@@ -19,6 +19,7 @@ private:
     ShaderManager shaderManager;
     Camera* camera;
     Light* light;
+    Light* forestLight;
 
 public:
     Application();

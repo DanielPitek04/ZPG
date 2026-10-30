@@ -11,6 +11,7 @@ Application::Application() : window(nullptr)
 {
     camera = new Camera();
     light = new Light();
+    forestLight = new Light();
 }
 
 Application::~Application()
@@ -21,11 +22,12 @@ Application::~Application()
     }
     scenes.clear();
 
-    delete camera;
-    delete light;
-
     shaderManager.clear();
     resourceManager.clear();
+
+    delete camera;
+    delete light;
+    delete forestLight;
 
     if (window)
     {
@@ -82,7 +84,7 @@ void Application::initialization()
 
 void Application::createScenes()
 {
-    scenes = SceneFactory::createScenes(resourceManager, shaderManager, camera, light);
+    scenes = SceneFactory::createScenes(resourceManager, shaderManager, camera, light, forestLight);
 }
 
 void Application::run()

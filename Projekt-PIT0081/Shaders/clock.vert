@@ -7,9 +7,12 @@ layout(location = 2) in vec3 color;
 uniform mat4 modelMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 projectionMatrix;
+uniform mat3 normalMatrix; 
 uniform float time;
 
-out vec3 vertexColor;
+out vec3 baseColor;
+out vec3 worldPosition;
+out vec3 fragNormal;
 
 bool isPart(vec3 id)
 {
@@ -31,36 +34,39 @@ mat4 rotateZ(float angle)
 void main()
 {
     vec4 localPos = vec4(position, 1.0);
-
     float speed = 2.0;
 
-    if (isPart(vec3(1.0, 1.0, 1.0)))
+    if (isPart(vec3(1.0, 1.0, 1.0))) 
     {
-        vertexColor = vec3(1.0, 1.0, 1.0);                            
-    }
-    else if (isPart(vec3(1.0, 1.0, 0.0)))
+        baseColor = vec3(1.0, 1.0, 1.0);                            
+    } 
+    else if (isPart(vec3(1.0, 1.0, 0.0))) 
     {
-        vertexColor = vec3(5.0, 195.0, 222.0) / 255.0;                
-    }
-    else if (isPart(vec3(1.0, 0.0, 0.0)))
+        baseColor = vec3(5.0, 195.0, 222.0) / 255.0;                
+    } 
+    else if (isPart(vec3(1.0, 0.0, 0.0))) 
     {
-        vertexColor = vec3(0.85, 0.0, 0.0);  
-	localPos = rotateZ(time * speed) * localPos;                          
-    }
+        baseColor = vec3(0.85, 0.0, 0.0);  
+        localPos = rotateZ(time * speed) * localPos;                          
+    } 
     else if (isPart(vec3(0.0, 1.0, 0.0))) 
     {
-        vertexColor = vec3(0.05);                                      
+        baseColor = vec3(0.05);                                      
         localPos = rotateZ(time * (speed / 60.0)) * localPos;
-    }
-    else if (isPart(vec3(0.0, 0.0, 1.0)))
+    } 
+    else if (isPart(vec3(0.0, 0.0, 1.0))) 
     {
-        vertexColor = vec3(0.05);
+        baseColor = vec3(0.05);
         localPos = rotateZ(time * (speed / 720.0)) * localPos;
-    }
-    else
+    } 
+    else 
     {
-        vertexColor = vec3(0.60);                                      
+        baseColor = vec3(0.60);                                      
     }
 
-    gl_Position = projectionMatrix * viewMatrix * modelMatrix * localPos;
+    vec4 wPos = modelMatrix * localPos;
+    worldPosition = wPos.xyz;
+    fragNormal = normalize(normalMatrix * normal);
+    
+    gl_Position = projectionMatrix * viewMatrix * wPos;
 }

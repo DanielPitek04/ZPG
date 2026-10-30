@@ -1,3 +1,12 @@
-1. Splnené - Boli vytvorené štyri samostatné shader programy implementujúce osvetľovacie modely Ambient, Lambert, Phong a Blinn-Phong. Vo vertex shaderi bola aplikovaná normálová matica pre správny prepočet normál do svetového priestoru. Správna funkčnosť jednotlivých zložiek osvetlenia bola overená na scéne so štyrmi guľami a bodovým svetlom uprostred (PIT0081_1.png).
-2. Splnené - Na Slnko je aplikovaný konštantný shader pre rovnomerné osvetlenie. Pre ostatné telesá (Zem, Mesiac, + nový model Marsu) je použitý Phongov model zabezpečujúci správne priestorové tieňovanie. Ako vlastné doplnkové modely som do scény pridal obiehajúce UFO (PIT0081_2.png).
-3. Splnené - Na scéne so štyrmi guľami a svetlom v strede som otestoval, ako okno reaguje na zmenu veľkosti. Keď som ho roztiahol na úzky stojatý tvar alebo naopak tak viewport a projekčná matica zafungovali správne. Gule sa vôbec nezdeformovali na elipsoidy a zostali pekne guľaté (PIT0081_3x.png).
+1. Splnené - 
+a) Normály som prevádzal zle modelovou maticou. Na teste s guľou natiahnutou neuniformným scale je osvetlenie chybné, odlesk je okrúhly a nesleduje tvar povrchu (1a).
+b) Opravil som to normálovou maticou, ktorú počítam v DrawableObject a posielam do shadera ako normalMatrix. Odlesk je potom pretiahnutý podľa tvaru elipsoidu (1b). Normála musí zostať kolmá na povrch. Pri neuniformnom scale by sa to pokazilo, ak by sme ju transformovali modelovou maticou M, preto ju násobíme inverznou transponovanou maticou N = (M^-1)^T.
+
+2. Splnené - Ako testovací objekt pre body a) a b) som použil guľu umiestnenú medzi svetlom a kamerou (kamera vidí jej odvrátenú stranu) s nastavenou mocninou zrkadlového odlesku (shininess) na 1.
+a) Vo fragment shaderi Phong som zakomentoval podmienku dotLN > 0. Zrkadlová zložka sa potom počíta aj na strane gule odvrátenej od svetla, takže tam vzniká svetlý prstenec pri okraji, hoci svetlo na ňu nedopadá (2a).
+b) Vrátil som podmienku dotLN > 0.0, ktorá počíta zrkadlovú zložku iba na strane privrátenej k svetlu. Odlesk na odvrátenej strane sa orezal a zostala len tmavá guľa s ambientnou zložkou (2b).
+c) Pri zmene veľkosti okna som nechal aktualizovať iba glViewport, ale nie projekčnú maticu. Pomer strán v perspektíve ostal pôvodný, preto sa gule v širokom okne zdeformovali do elíps (2c).
+d) V callbacku pri zmene okna volám glViewport(0, 0, width, height) aj updateAspectRatio(width, height), ktorý prepočíta glm::perspective s pomerom width / height. Gule ostanú okrúhle (2d).
+
+3. Splnené - 
+a) Pridal som scénu nočného lesa s bodovým svetlom znázorneným žltou guľou. Útlm som nastavil cez setAttenuation(1.0, 0.7, 1.8) a v shaderi ho počítam vzorcom att = 1.0 / (c + l*d + q*d*d). So zvyšujúcou sa vzdialenosťou d svetlo rýchlo slabne a osvetľuje len blízke okolie. 

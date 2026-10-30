@@ -1,12 +1,11 @@
 #version 330 core
 
-in vec3 worldPosition;
-in vec3 worldNormal;
 in vec3 vertexColor;
 
-uniform int  useVertexColor = 0;
-uniform vec3 objectColor;
-uniform vec3 ambientLight   = vec3(1.0);
+uniform int   useVertexColor;
+uniform vec3  objectColor;
+uniform vec3  lightColor; 
+uniform float ambientStrength;
 
 out vec4 fragColor;
 
@@ -22,7 +21,7 @@ void main()
         baseColor = objectColor;
     }
 
-    vec3 ambient = ambientLight * baseColor;
+    vec3 ambient = ambientStrength * lightColor * baseColor;
 
     fragColor = vec4(ambient, 1.0);
 }
