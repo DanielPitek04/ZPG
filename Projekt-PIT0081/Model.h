@@ -1,5 +1,4 @@
-#ifndef MODEL_H
-#define MODEL_H
+#pragma once
 
 #include <glad/gl.h>
 #include <cstddef>
@@ -11,13 +10,12 @@ private:
     GLuint vbo;
     int vertexCount;
     int floatsPerVertex;
+    bool textured;
 
 public:
     Model(const float* vertices, size_t size, int floatsPerVertex, bool normalFirst = false);
     ~Model();
 
     void draw() const;
-    bool hasColor() const { return floatsPerVertex >= 9; }
+    bool hasColor() const;
 };
-
-#endif

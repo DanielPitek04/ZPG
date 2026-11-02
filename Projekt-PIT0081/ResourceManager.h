@@ -1,5 +1,4 @@
-#ifndef RESOURCE_MANAGER_H
-#define RESOURCE_MANAGER_H
+#pragma once
 
 #include <vector>
 #include "Model.h"
@@ -18,5 +17,3 @@ public:
 
     void clear();
 };
-
-#endif

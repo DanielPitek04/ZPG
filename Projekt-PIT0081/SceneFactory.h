@@ -1,5 +1,4 @@
-#ifndef SCENE_FACTORY_H
-#define SCENE_FACTORY_H
+#pragma once
 
 #include "Scene.h"
 #include "ResourceManager.h"
@@ -16,5 +15,3 @@ public:
     static void mainSceneLight(Light* light, ShaderProgram* spAmbient, ShaderProgram* spLambert, ShaderProgram* spPhong, ShaderProgram* spBlinn);
     static void forestSceneLight(Light* forestLight, ShaderProgram* spTree, ShaderProgram* spClock, ShaderProgram* spForestLambert);
 };
-
-#endif 

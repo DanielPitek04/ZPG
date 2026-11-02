@@ -1,5 +1,4 @@
-#ifndef SCENE_H
-#define SCENE_H
+#pragma once
 
 #include <vector>
 #include "DrawableObject.h"
@@ -16,5 +15,3 @@ public:
     void addObject(DrawableObject* obj);
     void draw() const;
 };
-
-#endif

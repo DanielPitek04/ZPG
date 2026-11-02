@@ -1,5 +1,4 @@
-#ifndef ROTATE_H
-#define ROTATE_H
+#pragma once
 
 #include "Transformation.h"
 
@@ -14,5 +13,3 @@ public:
 
     glm::mat4 getMatrix() const override;
 };
-
-#endif

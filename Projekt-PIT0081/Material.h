@@ -1,5 +1,4 @@
-#ifndef MATERIAL_H
-#define MATERIAL_H
+#pragma once
 
 #include <glm/glm.hpp>
 
@@ -14,5 +13,3 @@ struct Material
 
     void apply(const ShaderProgram* shaderProgram) const;
 };
-
-#endif

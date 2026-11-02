@@ -1,5 +1,4 @@
-#ifndef SHADER_H
-#define SHADER_H
+#pragma once
 
 #include <glad/gl.h>
 #include <string>
@@ -16,5 +15,3 @@ public:
 
     GLuint getID() const;
 };
-
-#endif

@@ -94,7 +94,7 @@ void Camera::addAngles(float deltaAlpha, float deltaFi)
 void Camera::addObserver(Observer* observer)
 {
     observers.push_back(observer);
-    observer->updateCamera(this);
+	observer->updateCamera(this);
 }
 
 void Camera::removeObserver(Observer* observer)

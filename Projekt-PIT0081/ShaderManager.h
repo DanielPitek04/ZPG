@@ -1,5 +1,4 @@
-#ifndef SHADERMANAGER_H
-#define SHADERMANAGER_H
+#pragma once
 
 #include <vector>
 #include <string>
@@ -19,5 +18,3 @@ public:
 
     void clear();
 };
-
-#endif

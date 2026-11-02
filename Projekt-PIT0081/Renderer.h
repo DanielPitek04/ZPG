@@ -1,5 +1,4 @@
-#ifndef RENDERER_H
-#define RENDERER_H
+#pragma once
 
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
@@ -29,5 +28,3 @@ public:
     
     void run();
 };
-
-#endif

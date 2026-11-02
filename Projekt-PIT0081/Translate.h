@@ -1,5 +1,4 @@
-#ifndef TRANSLATE_H
-#define TRANSLATE_H
+#pragma once
 
 #include "Transformation.h"
 
@@ -13,5 +12,3 @@ public:
 
     glm::mat4 getMatrix() const override;
 };
-
-#endif

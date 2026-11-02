@@ -85,23 +85,28 @@ void ShaderProgram::setUniform(const char* name, int val) const
 
 void ShaderProgram::updateCamera(const Camera* camera)
 {
-    useProgram();
+    if (camera == nullptr)
+    { 
+        return;
+    }
 
+    useProgram();
     setUniform("viewMatrix", camera->getViewMatrix());
     setUniform("projectionMatrix", camera->getProjectionMatrix());
-
     setUniform("cameraPosition", camera->getPosition());
-
     unuseProgram();
 }
 
 void ShaderProgram::updateLight(const Light* light)
 {
-    useProgram();
+    if (light == nullptr)
+    {
+        return;
+    }
 
+    useProgram();
     setUniform("lightPosition", light->getPosition());
     setUniform("lightColor", light->getColor());
     setUniform("attenuationCoeffs", light->getAttenuation());
-
     unuseProgram();
 }

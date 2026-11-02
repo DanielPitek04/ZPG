@@ -41,11 +41,21 @@ void SceneFactory::createModels(ResourceManager& rm)
     rm.addModel(new Model(tree, sizeof(tree), 6));
     rm.addModel(new Model(bushes, sizeof(bushes), 6));
     rm.addModel(new Model(gift, sizeof(gift), 6));
-    rm.addModel(new Model(plain, sizeof(plain), 6));
+    rm.addModel(new Model(plain, sizeof(plain), 6)); 
     rm.addModel(new Model(clockModel, sizeof(clockModel), 9, true));
-    rm.addModel(new Model(clockPillar, sizeof(clockPillar), 6));
-    rm.addModel(new Model(ufo, sizeof(ufo), 9));
-    rm.addModel(new Model(mars, sizeof(mars), 9));
+    rm.addModel(new Model(clockPillar, sizeof(clockPillar), 6)); 
+    rm.addModel(new Model(ufo, sizeof(ufo), 9)); 
+    rm.addModel(new Model(mars, sizeof(mars), 9)); 
+    float texturedPlainVertices[] = {
+         1.0f, 0.0f,  1.0f,   0.0f, 1.0f, 0.0f,   0.0f, 0.0f,
+         1.0f, 0.0f, -1.0f,   0.0f, 1.0f, 0.0f,   1.0f, 0.0f,
+        -1.0f, 0.0f, -1.0f,   0.0f, 1.0f, 0.0f,   1.0f, 1.0f,
+
+        -1.0f, 0.0f,  1.0f,   0.0f, 1.0f, 0.0f,   0.0f, 1.0f,
+         1.0f, 0.0f,  1.0f,   0.0f, 1.0f, 0.0f,   0.0f, 0.0f,
+        -1.0f, 0.0f, -1.0f,   0.0f, 1.0f, 0.0f,   1.0f, 1.0f
+    };
+    rm.addModel(new Model(texturedPlainVertices, sizeof(texturedPlainVertices), 8));
 }
 
 void SceneFactory::mainSceneLight(Light* light, ShaderProgram* spAmbient, ShaderProgram* spLambert, ShaderProgram* spPhong, ShaderProgram* spBlinn)
@@ -93,6 +103,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     Model* mPillar = rm.getModel(12);
     Model* mUFO = rm.getModel(13);
     Model* mMars = rm.getModel(14);
+    Model* mTexturedPlain = rm.getModel(15);
 
     ShaderProgram* spBasic = sm.createProgram("shaders/basic.vert", "shaders/basic.frag", camera);
     ShaderProgram* spGift = sm.createProgram("shaders/gift.vert", "shaders/gift.frag", camera);
@@ -103,6 +114,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     ShaderProgram* spPhong = sm.createProgram("shaders/shader.vert", "shaders/phong.frag", camera);
     ShaderProgram* spBlinn = sm.createProgram("shaders/shader.vert", "shaders/blinn.frag", camera);
     ShaderProgram* spForestLambert = sm.createProgram("shaders/shader.vert", "shaders/lambert.frag", camera);
+    ShaderProgram* spTexture = sm.createProgram("shaders/texture.vert", "shaders/texture.frag", camera);
     ShaderProgram* spUI = sm.createProgram("shaders/basic.vert", "shaders/basic.frag");
     spUI->useProgram();
     spUI->setUniform("viewMatrix", glm::mat4(1.0f));
@@ -152,8 +164,8 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     CompositeTransformation* tGround = new CompositeTransformation();
     tGround->addTransformation(new Translate(0.0f, -0.5f, 0.0f));
     tGround->addTransformation(new Scale(8.0f));
-    DrawableObject* groundObj = new DrawableObject(mGround, spForestLambert, tGround, glm::vec3(0.1f, 0.4f, 0.1f));
-    groundObj->getMaterial().ambientStrength = 0.02f; 
+    DrawableObject* groundObj = new DrawableObject(mGround, spForestLambert, tGround, glm::vec3(0.1f, 0.4f, 0.1f));    
+    groundObj->getMaterial().ambientStrength = 0.02f;
     scene3->addObject(groundObj);
 
     CompositeTransformation* tMoon1 = new CompositeTransformation();
@@ -373,6 +385,21 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     scene8->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
 
     scenes.push_back(scene8);
+
+    // 9th Scene: Textured Fence Object
+    Scene* scene9 = new Scene();
+
+    Texture* fenceTexture = new Texture("Texture/wooden_fence.png");
+    CompositeTransformation* tTexturedPlain = new CompositeTransformation();
+    tTexturedPlain->addTransformation(new Translate(0.0f, 0.0f, 0.0f));
+    tTexturedPlain->addTransformation(new Scale(2.0f));
+    DrawableObject* texturedPlainObj = new DrawableObject(mTexturedPlain, spTexture, tTexturedPlain);
+    texturedPlainObj->setTexture(fenceTexture);
+    scene9->addObject(texturedPlainObj);
+
+    scene9->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
+
+    scenes.push_back(scene9);
 
     return scenes;
 }

@@ -1,10 +1,9 @@
-#ifndef LIGHT_H
-#define LIGHT_H
+#pragma once
 
 #include <vector>
 #include <glm/glm.hpp>
 
-class LightObserver;
+class Observer;
 
 class Light
 {
@@ -13,7 +12,7 @@ private:
     glm::vec3 color;
     glm::vec3 attenuation;   
 
-    std::vector<LightObserver*> observers;
+    std::vector<Observer*> observers;
 
 public:
     Light(const glm::vec3& position = glm::vec3(0.0f),
@@ -28,9 +27,7 @@ public:
     void setColor(const glm::vec3& newColor);
     void setAttenuation(float constant, float linear, float quadratic);
 
-    void attach(LightObserver* observer);
-    void detach(LightObserver* observer);
+    void attach(Observer* observer);
+    void detach(Observer* observer);
     void notifyObservers() const;
 };
-
-#endif

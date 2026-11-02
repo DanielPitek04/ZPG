@@ -38,6 +38,12 @@ void DrawableObject::draw() const
 
     shaderProgram->useProgram();
 
+    if (texture != nullptr) 
+    {
+        texture->bind(0);
+        shaderProgram->setUniform("textureUnitID", 0);
+    }
+
     material.apply(shaderProgram);
 
     if (model->hasColor())

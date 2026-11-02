@@ -1,5 +1,4 @@
-#ifndef COMPOSITE_TRANSFORMATION_H
-#define COMPOSITE_TRANSFORMATION_H
+#pragma once
 
 #include "Transformation.h"
 
@@ -14,8 +13,5 @@ public:
     ~CompositeTransformation();
 
     void addTransformation(Transformation* transformation);
-
     glm::mat4 getMatrix() const override;
 };
-
-#endif
