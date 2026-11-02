@@ -21,6 +21,7 @@
 #include "Models/clock_pillar.h"
 #include "Models/ufo.h"
 #include "Models/mars.h"
+#include "Models/triangle.h"
 
 #include <cstdlib>
 #include <ctime>
@@ -28,10 +29,6 @@
 void SceneFactory::createModels(ResourceManager& rm)
 {
     rm.addModel(new Model(points, sizeof(points), 6));
-    float triangleVertices[] = {
-         0.0f,  0.5f, 0.0f,  1.0f, 0.0f, 0.0f,
-        -0.5f, -0.5f, 0.0f,  0.0f, 1.0f, 0.0f,
-         0.5f, -0.5f, 0.0f,  0.0f, 0.0f, 1.0f };
     rm.addModel(new Model(triangleVertices, sizeof(triangleVertices), 6));
     rm.addModel(new Model(sphere, sizeof(sphere), 6));
     rm.addModel(new Model(earth, sizeof(earth), 9));
@@ -125,28 +122,37 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
 
     // 1st Scene: Triangle and Login
     Scene* scene1 = new Scene();
+
     CompositeTransformation* tTriangle1 = new CompositeTransformation();
     tTriangle1->addTransformation(new Translate(0.2f, 0.0f, 0.0f));
     tTriangle1->addTransformation(new Rotate(glm::radians(90.0f), 0.0f, 0.0f, 1.0f));
     scene1->addObject(new DrawableObject(mTriangle, spBasic, tTriangle1));
+
     scene1->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
+
     scenes.push_back(scene1);
 
     // 2nd Scene: Sphere and Login
     Scene* scene2 = new Scene();
+
     CompositeTransformation* tSphere = new CompositeTransformation();
     tSphere->addTransformation(new Scale(0.5f));
     scene2->addObject(new DrawableObject(mSphere, spBasic, tSphere));
+
     scene2->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
+
     scenes.push_back(scene2);
 
     // 3rd Scene: Rotating Login Object
     Scene* scene3 = new Scene();
+
     CompositeTransformation* tRotatingLogin = new CompositeTransformation();
     tRotatingLogin->addTransformation(new Scale(0.5f));
     tRotatingLogin->addTransformation(new DynamicRotate(glm::radians(90.0f), 0.0f, 1.0f, 0.0f));
     scene3->addObject(new DrawableObject(mLogin, spBasic, tRotatingLogin));
+
     scene3->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
+
     scenes.push_back(scene3);
 
 	// 4th Scene: Night forest scene with firefly, moon, stars, and login object
@@ -251,6 +257,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
 
     // 5th Scene: Solar System
     Scene* scene5 = new Scene();
+
     for (int i = 0; i < 130; i++)
     {
         float x = -10.0f + static_cast<float>(rand()) / RAND_MAX * 20.0f;
@@ -299,10 +306,12 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     scene5->addObject(new DrawableObject(mMars, spPhong, tMars));
 
     scene5->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
+
     scenes.push_back(scene5);
 
     // 6th scene: 4 Spheres with Different Shaders 
     Scene* scene6 = new Scene();
+
     CompositeTransformation* tSphere6_1 = new CompositeTransformation();
     tSphere6_1->addTransformation(new Translate(-1.8f, 0.0f, -1.5f));
     tSphere6_1->addTransformation(new Scale(0.35f));
@@ -326,10 +335,12 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     scene6->addObject(new DrawableObject(mSphere, spBlinn, tSphere6_4));
 
     scene6->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
+
     scenes.push_back(scene6);
 
     // 7th scene: 4 Spheres in a Square Formation 
     Scene* scene7 = new Scene();
+
     CompositeTransformation* tSphere7_1 = new CompositeTransformation();
     tSphere7_1->addTransformation(new Scale(0.5f));
     tSphere7_1->addTransformation(new Translate(3.0f, 0.0f, 3.0f));
@@ -351,6 +362,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     scene7->addObject(new DrawableObject(mSphere, spBlinn, tSphere7_4));
 
     scene7->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
+
     scenes.push_back(scene7);
 
     // 8th Scene: Textured Fence Object
@@ -367,6 +379,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     scene8->addObject(texturedPlainObj);
 
     scene8->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
+
     scenes.push_back(scene8);
 
     return scenes;
