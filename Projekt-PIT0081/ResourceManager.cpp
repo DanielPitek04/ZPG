@@ -13,6 +13,12 @@ void ResourceManager::clear()
         delete m;
     }
     models.clear();
+
+    for (auto t : textures)
+    {
+        delete t;
+    }
+    textures.clear();
 }
 
 void ResourceManager::addModel(Model* model) 
@@ -23,4 +29,9 @@ void ResourceManager::addModel(Model* model)
 Model* ResourceManager::getModel(int index) 
 {
     return models[index];
+}
+
+void ResourceManager::addTexture(Texture* texture)
+{
+    textures.push_back(texture);
 }

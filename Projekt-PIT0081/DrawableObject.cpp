@@ -9,6 +9,11 @@ DrawableObject::DrawableObject(Model* model, ShaderProgram* shaderProgram, Trans
 
 DrawableObject::~DrawableObject() {}
 
+void DrawableObject::setTexture(Texture* tex)
+{
+    texture = tex;
+}
+
 void DrawableObject::setTransformation(Transformation* trans)
 {
     transformation = trans;

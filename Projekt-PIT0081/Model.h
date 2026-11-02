@@ -10,7 +10,7 @@ private:
     GLuint vbo;
     int vertexCount;
     int floatsPerVertex;
-    bool textured;
+    bool textured = false;
 
 public:
     Model(const float* vertices, size_t size, int floatsPerVertex, bool normalFirst = false);

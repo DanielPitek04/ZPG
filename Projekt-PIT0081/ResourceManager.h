@@ -2,18 +2,21 @@
 
 #include <vector>
 #include "Model.h"
+#include "Texture.h"
 
-class ResourceManager 
+class ResourceManager
 {
 private:
     std::vector<Model*> models;
+    std::vector<Texture*> textures;
 
 public:
-    ResourceManager() = default;
     ~ResourceManager();
+
+    void clear();
 
     void addModel(Model* model);
     Model* getModel(int index);
 
-    void clear();
+    void addTexture(Texture* texture);
 };

@@ -23,7 +23,7 @@ public:
     ~DrawableObject();
 
     void setTransformation(Transformation* trans);
-    void setTexture(Texture* tex) { texture = tex; }
+    void setTexture(Texture* tex);
     void setColor(const glm::vec3& color);
     void setMaterial(const Material& m);
     Material& getMaterial();

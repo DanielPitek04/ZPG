@@ -2,7 +2,7 @@
 #include <glad/gl.h>
 
 Model::Model(const float* vertices, size_t size, int floatsPerVertex, bool normalFirst)
-    : vao(0), vbo(0), vertexCount(0), floatsPerVertex(floatsPerVertex)
+    : vao(0), vbo(0), vertexCount(0), floatsPerVertex(floatsPerVertex), textured(false)
 {
     vertexCount = static_cast<int>(size / (floatsPerVertex * sizeof(float)));
 
