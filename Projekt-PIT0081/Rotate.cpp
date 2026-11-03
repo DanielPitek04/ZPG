@@ -1,5 +1,4 @@
 #include "Rotate.h"
-
 #include <glm/gtc/matrix_transform.hpp>
 
 Rotate::Rotate(float angle, float x, float y, float z) : angle(angle), vector(x, y, z) {}

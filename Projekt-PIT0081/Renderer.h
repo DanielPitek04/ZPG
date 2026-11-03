@@ -5,7 +5,7 @@
 #include <vector>
 #include "Scene.h"
 #include "DrawableObject.h"
-#include "Transformation.h"
+#include "ComponentTransformation.h"
 #include "Camera.h"
 
 class Renderer

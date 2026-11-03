@@ -10,7 +10,7 @@ CompositeTransformation::~CompositeTransformation()
     transformations.clear();
 }
 
-void CompositeTransformation::addTransformation(Transformation* transformation)
+void CompositeTransformation::addTransformation(ComponentTransformation* transformation)
 {
     transformations.push_back(transformation);
 }

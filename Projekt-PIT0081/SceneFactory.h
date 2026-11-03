@@ -1,11 +1,11 @@
 #pragma once
 
+#include <vector>
 #include "Scene.h"
 #include "ResourceManager.h"
 #include "ShaderManager.h"
 #include "Camera.h"
 #include "Light.h"
-#include <vector>
 
 class SceneFactory
 {

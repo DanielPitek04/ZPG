@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Transformation.h"
+#include "ComponentTransformation.h"
 
-class Rotate : public Transformation
+class Rotate : public ComponentTransformation
 {
 private:
     float angle;

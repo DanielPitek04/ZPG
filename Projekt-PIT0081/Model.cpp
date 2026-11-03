@@ -1,8 +1,9 @@
 #include "Model.h"
+#include "ModelLoader.h"
 #include <glad/gl.h>
 
 Model::Model(const float* vertices, size_t size, int floatsPerVertex, bool normalFirst)
-    : vao(0), vbo(0), vertexCount(0), floatsPerVertex(floatsPerVertex), textured(false)
+    : vao(0), vbo(0), ibo(0), vertexCount(0), indexCount(0), floatsPerVertex(floatsPerVertex), textured(false), useIndices(false)
 {
     vertexCount = static_cast<int>(size / (floatsPerVertex * sizeof(float)));
 
@@ -49,16 +50,38 @@ Model::Model(const float* vertices, size_t size, int floatsPerVertex, bool norma
     glBindVertexArray(0);
 }
 
+Model::Model(const std::string& filePath)
+    : floatsPerVertex(8), textured(true), useIndices(true)
+{
+    MeshData data = ModelLoader::loadModelFromFile(filePath);
+
+    this->vao = data.vao;
+    this->vbo = data.vbo;
+    this->ibo = data.ibo;
+    this->vertexCount = data.vertexCount;
+    this->indexCount = data.indexCount;
+}
+
 Model::~Model()
 {
     glDeleteVertexArrays(1, &vao);
     glDeleteBuffers(1, &vbo);
+    glDeleteBuffers(1, &ibo);
 }
 
 void Model::draw() const
 {
     glBindVertexArray(vao);
-    glDrawArrays(GL_TRIANGLES, 0, vertexCount);
+
+    if (useIndices)
+    {
+        glDrawElements(GL_TRIANGLES, indexCount, GL_UNSIGNED_INT, 0);
+    }
+    else
+    {
+        glDrawArrays(GL_TRIANGLES, 0, vertexCount);
+    }
+
     glBindVertexArray(0);
 }
 

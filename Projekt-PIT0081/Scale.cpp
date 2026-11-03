@@ -1,5 +1,4 @@
 #include "Scale.h"
-
 #include <glm/gtc/matrix_transform.hpp>
 
 Scale::Scale(float s) : scaleVector(s, s, s) {}

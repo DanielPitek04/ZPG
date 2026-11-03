@@ -1,7 +1,5 @@
 #include "Camera.h"
-#include "Observer.h"
 #include <cmath>
-#include <algorithm>
 #include <glm/gtc/constants.hpp>
 
 Camera::Camera() : eye(0.0f, 0.0f, 1.5f), target(0.0f, 0.0f, -1.0f), up(0.0f, 1.0f, 0.0f), alpha(glm::radians(90.0f)), fi(glm::radians(-90.0f))
@@ -31,6 +29,7 @@ void Camera::recalcProjectMatrix(float width, float height)
     {
         return;
     }
+
     projectMatrix = glm::perspective(glm::radians(60.0f), width / height, 0.1f, 100.0f);
     notifyObservers();
 }
@@ -89,23 +88,4 @@ void Camera::addAngles(float deltaAlpha, float deltaFi)
 
     updateTarget();
     recalcViewMatrix();
-}
-
-void Camera::addObserver(Observer* observer)
-{
-    observers.push_back(observer);
-	observer->updateCamera(this);
-}
-
-void Camera::removeObserver(Observer* observer)
-{
-    observers.erase(std::remove(observers.begin(), observers.end(), observer), observers.end());
-}
-
-void Camera::notifyObservers() const
-{
-    for (Observer* observer : observers)
-    {
-        observer->updateCamera(this);
-    }
 }

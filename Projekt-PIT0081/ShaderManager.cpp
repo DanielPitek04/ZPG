@@ -1,9 +1,11 @@
 #include "ShaderManager.h"
+#include "Shader.h"
+#include "ShaderProgram.h"
 #include "Camera.h"
 
 ShaderManager::~ShaderManager()
 {
-    clear(); 
+    clear();
 }
 
 void ShaderManager::clear()

@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Transformation.h"
+#include "ComponentTransformation.h"
 
-class Scale : public Transformation
+class Scale : public ComponentTransformation
 {
 private:
     glm::vec3 scaleVector;

@@ -1,7 +1,7 @@
 #include "DrawableObject.h"
 #include <GLFW/glfw3.h>      
 
-DrawableObject::DrawableObject(Model* model, ShaderProgram* shaderProgram, Transformation* transformation, glm::vec3 color)
+DrawableObject::DrawableObject(Model* model, ShaderProgram* shaderProgram, ComponentTransformation* transformation, glm::vec3 color)
     : model(model), shaderProgram(shaderProgram), transformation(transformation)
 {
     material.color = color;
@@ -14,7 +14,7 @@ void DrawableObject::setTexture(Texture* tex)
     texture = tex;
 }
 
-void DrawableObject::setTransformation(Transformation* trans)
+void DrawableObject::setTransformation(ComponentTransformation* trans)
 {
     transformation = trans;
 }

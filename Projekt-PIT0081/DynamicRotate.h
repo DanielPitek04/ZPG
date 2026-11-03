@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Transformation.h"
+#include "ComponentTransformation.h"
 
-class DynamicRotate : public Transformation
+class DynamicRotate : public ComponentTransformation
 {
 private:
     float speed;

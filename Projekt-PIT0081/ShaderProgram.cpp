@@ -1,17 +1,34 @@
 #include "ShaderProgram.h"
+#include "Shader.h"
 #include "Camera.h"
 #include "Light.h"
+#include "Subject.h"
 #include <iostream>
+#include <glm/gtc/type_ptr.hpp>
 
 ShaderProgram::ShaderProgram(Shader* vertexShader, Shader* fragmentShader) : id(0)
 {
+    if (vertexShader == nullptr || fragmentShader == nullptr)
+    {
+        std::cerr << "Invalid shader pointer." << std::endl;
+        return;
+    }
+
     id = glCreateProgram();
+
+    if (id == 0)
+    {
+        std::cerr << "Unable to create shader program." << std::endl;
+        return;
+    }
+
     glAttachShader(id, vertexShader->getID());
     glAttachShader(id, fragmentShader->getID());
     glLinkProgram(id);
 
     GLint success;
     glGetProgramiv(id, GL_LINK_STATUS, &success);
+
     if (!success)
     {
         char infoLog[1024];
@@ -85,11 +102,6 @@ void ShaderProgram::setUniform(const char* name, int val) const
 
 void ShaderProgram::updateCamera(const Camera* camera)
 {
-    if (camera == nullptr)
-    { 
-        return;
-    }
-
     useProgram();
     setUniform("viewMatrix", camera->getViewMatrix());
     setUniform("projectionMatrix", camera->getProjectionMatrix());
@@ -99,14 +111,25 @@ void ShaderProgram::updateCamera(const Camera* camera)
 
 void ShaderProgram::updateLight(const Light* light)
 {
-    if (light == nullptr)
-    {
-        return;
-    }
-
     useProgram();
     setUniform("lightPosition", light->getPosition());
     setUniform("lightColor", light->getColor());
     setUniform("attenuationCoeffs", light->getAttenuation());
     unuseProgram();
+}
+
+void ShaderProgram::notifySubject(const Subject* subject)
+{
+    const Camera* camera = dynamic_cast<const Camera*>(subject);
+    if (camera != nullptr)
+    {
+        updateCamera(camera);
+        return;
+    }
+
+    const Light* light = dynamic_cast<const Light*>(subject);
+    if (light != nullptr)
+    {
+        updateLight(light);
+    }
 }

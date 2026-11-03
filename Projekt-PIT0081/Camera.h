@@ -2,11 +2,9 @@
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include <vector>
+#include "Subject.h"
 
-class Observer;
-
-class Camera
+class Camera : public Subject
 {
 private:
     glm::vec3 eye;
@@ -19,29 +17,22 @@ private:
     glm::mat4 viewMatrix;
     glm::mat4 projectMatrix;
 
-    std::vector<Observer*> observers;
-
     void updateTarget();
-    void recalcViewMatrix();
-    void recalcProjectMatrix(float width, float height);
 
 public:
     Camera();
 
+    void recalcViewMatrix();
+    void recalcProjectMatrix(float width, float height);
     void updateAspectRatio(int width, int height);
 
     glm::mat4 getViewMatrix() const;
     glm::mat4 getProjectionMatrix() const;
     glm::vec3 getPosition() const;
 
+    void moveForward(float distance);
+    void moveBackward(float distance);
+    void moveLeft(float distance);
+    void moveRight(float distance);
     void addAngles(float deltaAlpha, float deltaFi);
-
-    void moveForward(float distance = 0.1f);
-    void moveBackward(float distance = 0.1f);
-    void moveRight(float distance = 0.1f);
-    void moveLeft(float distance = 0.1f);
-
-    void addObserver(Observer* observer);
-    void removeObserver(Observer* observer);
-    void notifyObservers() const;
 };

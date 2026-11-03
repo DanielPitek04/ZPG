@@ -14,9 +14,7 @@ public:
     ~ResourceManager();
 
     void clear();
-
     void addModel(Model* model);
     Model* getModel(int index);
-
     void addTexture(Texture* texture);
 };

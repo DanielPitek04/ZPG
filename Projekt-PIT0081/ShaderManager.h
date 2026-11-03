@@ -5,7 +5,8 @@
 #include "Shader.h"
 #include "ShaderProgram.h"
 
-class ShaderManager {
+class ShaderManager 
+{
 private:
     std::vector<Shader*> shaders;
     std::vector<ShaderProgram*> shaderPrograms;
@@ -14,7 +15,6 @@ public:
     ShaderManager() = default;
     ~ShaderManager();
 
-    ShaderProgram* createProgram(const char* vertexPath,const char* fragmentPath, Camera* camera = nullptr);
-
+    ShaderProgram* createProgram(const char* vertexPath, const char* fragmentPath, Camera* camera = nullptr);
     void clear();
 };

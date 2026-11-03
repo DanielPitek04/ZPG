@@ -1,17 +1,16 @@
 #pragma once
 
-#include "Transformation.h"
-
 #include <vector>
+#include "ComponentTransformation.h"
 
-class CompositeTransformation : public Transformation
+class CompositeTransformation : public ComponentTransformation
 {
 private:
-    std::vector<Transformation*> transformations;
+    std::vector<ComponentTransformation*> transformations;
 
 public:
     ~CompositeTransformation();
 
-    void addTransformation(Transformation* transformation);
+    void addTransformation(ComponentTransformation* transformation);
     glm::mat4 getMatrix() const override;
 };

@@ -2,7 +2,6 @@
 #include "SceneFactory.h"
 #include "Renderer.h"
 #include "CompositeTransformation.h"
-
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
@@ -80,6 +79,7 @@ void Application::initialization()
     glfwSetWindowUserPointer(window, this);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
 }
 
 void Application::createScenes()

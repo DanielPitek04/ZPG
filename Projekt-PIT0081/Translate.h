@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Transformation.h"
+#include "ComponentTransformation.h"
 
-class Translate : public Transformation
+class Translate : public ComponentTransformation
 {
 private:
     glm::vec3 translation;

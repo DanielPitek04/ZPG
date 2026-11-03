@@ -7,7 +7,6 @@
 #include "DrawableObject.h"
 #include "Material.h"
 #include "Texture.h"
-
 #include "Models/sphere.h" 
 #include "Models/PIT0081.h"
 #include "Models/tree.h"  
@@ -52,6 +51,9 @@ void SceneFactory::createModels(ResourceManager& rm)
         -1.0f, 0.0f, -1.0f,   0.0f, 1.0f, 0.0f,   1.0f, 1.0f
     };
     rm.addModel(new Model(texturedPlainVertices, sizeof(texturedPlainVertices), 8));
+    rm.addModel(new Model("Models/shrek/shrek.obj"));   
+    rm.addModel(new Model("Models/shrek/fiona.obj"));   
+    rm.addModel(new Model("Models/shrek/toiled.obj"));
 }
 
 void SceneFactory::mainSceneLight(Light* light, ShaderProgram* spAmbient, ShaderProgram* spLambert, ShaderProgram* spPhong, ShaderProgram* spBlinn)
@@ -60,10 +62,10 @@ void SceneFactory::mainSceneLight(Light* light, ShaderProgram* spAmbient, Shader
     light->setColor(glm::vec3(1.0f, 1.0f, 1.0f));
     light->setAttenuation(1.0f, 0.09f, 0.032f);
 
-    light->attach(spAmbient);
-    light->attach(spLambert);
-    light->attach(spPhong);
-    light->attach(spBlinn);
+    light->addObserver(spAmbient);
+    light->addObserver(spLambert);
+    light->addObserver(spPhong);
+    light->addObserver(spBlinn);
 }
 
 void SceneFactory::forestSceneLight(Light* forestLight, ShaderProgram* spTree, ShaderProgram* spClock, ShaderProgram* spForestLambert)
@@ -72,9 +74,9 @@ void SceneFactory::forestSceneLight(Light* forestLight, ShaderProgram* spTree, S
     forestLight->setColor(glm::vec3(1.0f, 0.85f, 0.3f));
     forestLight->setAttenuation(1.0f, 1.2f, 2.5f);
 
-    forestLight->attach(spTree);
-    forestLight->attach(spClock);
-    forestLight->attach(spForestLambert);
+    forestLight->addObserver(spTree);
+    forestLight->addObserver(spClock);
+    forestLight->addObserver(spForestLambert);
 }
 
 std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManager& sm, Camera* camera, Light* light, Light* forestLight)
@@ -99,6 +101,9 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     Model* mUFO = rm.getModel(12);
     Model* mMars = rm.getModel(13);
     Model* mTexturedPlain = rm.getModel(14);
+    Model* mShrek = rm.getModel(15);
+    Model* mFiona = rm.getModel(16);
+    Model* mToiled = rm.getModel(17);
 
     ShaderProgram* spBasic = sm.createProgram("shaders/basic.vert", "shaders/basic.frag", camera);
     ShaderProgram* spTree = sm.createProgram("shaders/tree.vert", "shaders/tree.frag", camera);
@@ -113,6 +118,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     spUI->useProgram();
     spUI->setUniform("viewMatrix", glm::mat4(1.0f));
     spUI->setUniform("projectionMatrix", glm::mat4(1.0f));
+	spUI->unuseProgram();
 
     mainSceneLight(light, spAmbient, spLambert, spPhong, spBlinn);
 
@@ -365,12 +371,29 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
 
     scenes.push_back(scene7);
 
-    // 8th Scene: Textured Fence Object
+    // 8th Scene: Textured objects
     Scene* scene8 = new Scene();
+
+    Texture* shrekTexture = new Texture("Models/shrek/shrek.png");
+    rm.addTexture(shrekTexture);
+    CompositeTransformation* tShrek = new CompositeTransformation();
+    tShrek->addTransformation(new Translate(-1.0f, 0.0f, 0.0f));
+    tShrek->addTransformation(new Scale(1.0f));
+    DrawableObject* shrekObj = new DrawableObject(mShrek, spTexture, tShrek);
+    shrekObj->setTexture(shrekTexture);
+    scene8->addObject(shrekObj);
+
+    Texture* fionaTexture = new Texture("Models/shrek/fiona.png");
+    rm.addTexture(fionaTexture);
+    CompositeTransformation* tFiona = new CompositeTransformation();
+    tFiona->addTransformation(new Translate(1.0f, 0.0f, 0.0f));
+    tFiona->addTransformation(new Scale(1.0f)); 
+    DrawableObject* fionaObj = new DrawableObject(mFiona, spTexture, tFiona);
+    fionaObj->setTexture(fionaTexture);
+    scene8->addObject(fionaObj);
 
     Texture* fenceTexture = new Texture("Texture/wooden_fence.png");
     rm.addTexture(fenceTexture);
-
     CompositeTransformation* tTexturedPlain = new CompositeTransformation();
     tTexturedPlain->addTransformation(new Translate(0.0f, 0.0f, 0.0f));
     tTexturedPlain->addTransformation(new Scale(2.0f));
