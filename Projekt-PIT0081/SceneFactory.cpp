@@ -7,6 +7,7 @@
 #include "DrawableObject.h"
 #include "Material.h"
 #include "Texture.h"
+
 #include "Models/sphere.h" 
 #include "Models/PIT0081.h"
 #include "Models/tree.h"  
@@ -21,6 +22,7 @@
 #include "Models/ufo.h"
 #include "Models/mars.h"
 #include "Models/triangle.h"
+#include "Models/plainTex.h"
 
 #include <cstdlib>
 #include <ctime>
@@ -41,19 +43,28 @@ void SceneFactory::createModels(ResourceManager& rm)
     rm.addModel(new Model(clockPillar, sizeof(clockPillar), 6));
     rm.addModel(new Model(ufo, sizeof(ufo), 9));
     rm.addModel(new Model(mars, sizeof(mars), 9));
-    float texturedPlainVertices[] = {
-         1.0f, 0.0f,  1.0f,   0.0f, 1.0f, 0.0f,   0.0f, 0.0f,
-         1.0f, 0.0f, -1.0f,   0.0f, 1.0f, 0.0f,   1.0f, 0.0f,
-        -1.0f, 0.0f, -1.0f,   0.0f, 1.0f, 0.0f,   1.0f, 1.0f,
-
-        -1.0f, 0.0f,  1.0f,   0.0f, 1.0f, 0.0f,   0.0f, 1.0f,
-         1.0f, 0.0f,  1.0f,   0.0f, 1.0f, 0.0f,   0.0f, 0.0f,
-        -1.0f, 0.0f, -1.0f,   0.0f, 1.0f, 0.0f,   1.0f, 1.0f
-    };
     rm.addModel(new Model(texturedPlainVertices, sizeof(texturedPlainVertices), 8));
     rm.addModel(new Model("Models/shrek/shrek.obj"));   
     rm.addModel(new Model("Models/shrek/fiona.obj"));   
     rm.addModel(new Model("Models/shrek/toiled.obj"));
+    rm.addModel(new Model("Models/skybox/skybox.obj"));
+}
+
+std::vector<Texture*> SceneFactory::createTextures(ResourceManager& rm)
+{
+    std::vector<Texture*> textures = 
+    {
+        new Texture("Models/shrek/shrek.png"),  
+        new Texture("Models/shrek/fiona.png"),  
+        new Texture("Texture/wooden_fence.png")  
+    };
+
+    for (Texture* tex : textures)
+    {
+        rm.addTexture(tex);
+    }
+
+    return textures;
 }
 
 void SceneFactory::mainSceneLight(Light* light, ShaderProgram* spAmbient, ShaderProgram* spLambert, ShaderProgram* spPhong, ShaderProgram* spBlinn)
@@ -104,6 +115,9 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     Model* mShrek = rm.getModel(15);
     Model* mFiona = rm.getModel(16);
     Model* mToiled = rm.getModel(17);
+    Model* mSkybox = rm.getModel(18);
+
+    std::vector<Texture*> sceneTextures = createTextures(rm);
 
     ShaderProgram* spBasic = sm.createProgram("shaders/basic.vert", "shaders/basic.frag", camera);
     ShaderProgram* spTree = sm.createProgram("shaders/tree.vert", "shaders/tree.frag", camera);
@@ -114,11 +128,22 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     ShaderProgram* spBlinn = sm.createProgram("shaders/shader.vert", "shaders/blinn.frag", camera);
     ShaderProgram* spForestLambert = sm.createProgram("shaders/shader.vert", "shaders/lambert.frag", camera);
     ShaderProgram* spTexture = sm.createProgram("shaders/texture.vert", "shaders/texture.frag", camera);
+    ShaderProgram* spSkybox = sm.createProgram("shaders/skybox.vert", "shaders/skybox.frag", camera);
     ShaderProgram* spUI = sm.createProgram("shaders/basic.vert", "shaders/basic.frag");
     spUI->useProgram();
     spUI->setUniform("viewMatrix", glm::mat4(1.0f));
     spUI->setUniform("projectionMatrix", glm::mat4(1.0f));
 	spUI->unuseProgram();
+
+    std::vector<std::string> skyboxFaces = 
+    {
+        "Models/skybox/cubemap/posx.jpg", 
+        "Models/skybox/cubemap/negx.jpg",  
+        "Models/skybox/cubemap/posy.jpg",  
+        "Models/skybox/cubemap/negy.jpg", 
+        "Models/skybox/cubemap/posz.jpg",  
+        "Models/skybox/cubemap/negz.jpg" 
+    };
 
     mainSceneLight(light, spAmbient, spLambert, spPhong, spBlinn);
 
@@ -374,32 +399,33 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     // 8th Scene: Textured objects
     Scene* scene8 = new Scene();
 
-    Texture* shrekTexture = new Texture("Models/shrek/shrek.png");
-    rm.addTexture(shrekTexture);
     CompositeTransformation* tShrek = new CompositeTransformation();
     tShrek->addTransformation(new Translate(-1.0f, 0.0f, 0.0f));
     tShrek->addTransformation(new Scale(1.0f));
     DrawableObject* shrekObj = new DrawableObject(mShrek, spTexture, tShrek);
-    shrekObj->setTexture(shrekTexture);
+    shrekObj->setTexture(sceneTextures[0]);
     scene8->addObject(shrekObj);
 
-    Texture* fionaTexture = new Texture("Models/shrek/fiona.png");
-    rm.addTexture(fionaTexture);
     CompositeTransformation* tFiona = new CompositeTransformation();
     tFiona->addTransformation(new Translate(1.0f, 0.0f, 0.0f));
     tFiona->addTransformation(new Scale(1.0f)); 
     DrawableObject* fionaObj = new DrawableObject(mFiona, spTexture, tFiona);
-    fionaObj->setTexture(fionaTexture);
+    fionaObj->setTexture(sceneTextures[1]);
     scene8->addObject(fionaObj);
 
-    Texture* fenceTexture = new Texture("Texture/wooden_fence.png");
-    rm.addTexture(fenceTexture);
     CompositeTransformation* tTexturedPlain = new CompositeTransformation();
     tTexturedPlain->addTransformation(new Translate(0.0f, 0.0f, 0.0f));
     tTexturedPlain->addTransformation(new Scale(2.0f));
     DrawableObject* texturedPlainObj = new DrawableObject(mTexturedPlain, spTexture, tTexturedPlain);
-    texturedPlainObj->setTexture(fenceTexture);
+    texturedPlainObj->setTexture(sceneTextures[2]);
     scene8->addObject(texturedPlainObj);
+
+    Texture* cubemapTexture = new Texture(skyboxFaces);
+    rm.addTexture(cubemapTexture);
+    CompositeTransformation* tSkybox = new CompositeTransformation();
+    DrawableObject* skyboxObj = new DrawableObject(mSkybox, spSkybox, tSkybox);
+    skyboxObj->setTexture(cubemapTexture);
+    scene8->setSkybox(skyboxObj);
 
     scene8->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
 
