@@ -1,1 +1,10 @@
 1. Splnené - 
+a) Knižnica stb_image bola pridaná a slúži na načítanie obrázkov (.png, .jpg) do pamäte s automatickým preklápaním (stbi_set_flip_vertically_on_load) osi Y pre OpenGL. Bolo to overené na modeli Shreka (PIT0081_1a.png).
+b) Aplikácia bola rozšírená na podporu viacerých modelov s rôznymi textúrami súčasne (postavy Shrek, Fiona a textúrovaná podlaha, fotka PIT0081_1b.png). 
+c) Do scény bol pridaný skybox (cubemap zo 6 textúr oblohy), ktorý kompletne obklopuje scénu (PIT0081_1c.png).
+
+2. Splnené - 
+a)
+b)
+c)
+d) 

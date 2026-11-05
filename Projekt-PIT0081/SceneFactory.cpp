@@ -48,15 +48,32 @@ void SceneFactory::createModels(ResourceManager& rm)
     rm.addModel(new Model("Models/shrek/fiona.obj"));   
     rm.addModel(new Model("Models/shrek/toiled.obj"));
     rm.addModel(new Model("Models/skybox/skybox.obj"));
+    rm.addModel(new Model("Models/EB408/EB408.obj"));
+    rm.addModel(new Model("Models/door/Door.obj"));
+    rm.addModel(new Model("Models/Whiteboard/Whiteboard.obj"));
 }
 
 std::vector<Texture*> SceneFactory::createTextures(ResourceManager& rm)
 {
-    std::vector<Texture*> textures = 
+    std::vector<std::string> skyboxFaces =
     {
-        new Texture("Models/shrek/shrek.png"),  
-        new Texture("Models/shrek/fiona.png"),  
-        new Texture("Texture/wooden_fence.png")  
+        "Models/skybox/cubemap/posx.jpg",
+        "Models/skybox/cubemap/negx.jpg",
+        "Models/skybox/cubemap/posy.jpg",
+        "Models/skybox/cubemap/negy.jpg",
+        "Models/skybox/cubemap/posz.jpg",
+        "Models/skybox/cubemap/negz.jpg"
+    };
+
+    std::vector<Texture*> textures =
+    {
+        new Texture("Models/shrek/shrek.png"),
+        new Texture("Models/shrek/fiona.png"),
+        new Texture("Texture/wooden_fence.png"),
+        new Texture("Models/EB408/T_EB408.png"),
+        new Texture("Models/door/T_door_basecolor.png"),
+        new Texture(skyboxFaces),
+        new Texture("Models/Whiteboard/T_Whiteboard_BaseColor.png")
     };
 
     for (Texture* tex : textures)
@@ -116,6 +133,9 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     Model* mFiona = rm.getModel(16);
     Model* mToiled = rm.getModel(17);
     Model* mSkybox = rm.getModel(18);
+    Model* mEB408 = rm.getModel(19);
+    Model* mDoor = rm.getModel(20);
+    Model* mWhiteboard = rm.getModel(21);
 
     std::vector<Texture*> sceneTextures = createTextures(rm);
 
@@ -134,16 +154,6 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     spUI->setUniform("viewMatrix", glm::mat4(1.0f));
     spUI->setUniform("projectionMatrix", glm::mat4(1.0f));
 	spUI->unuseProgram();
-
-    std::vector<std::string> skyboxFaces = 
-    {
-        "Models/skybox/cubemap/posx.jpg", 
-        "Models/skybox/cubemap/negx.jpg",  
-        "Models/skybox/cubemap/posy.jpg",  
-        "Models/skybox/cubemap/negy.jpg", 
-        "Models/skybox/cubemap/posz.jpg",  
-        "Models/skybox/cubemap/negz.jpg" 
-    };
 
     mainSceneLight(light, spAmbient, spLambert, spPhong, spBlinn);
 
@@ -396,40 +406,73 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
 
     scenes.push_back(scene7);
 
-    // 8th Scene: Textured objects
+	// 8th Scene: Shrek and Fiona with Textured Plain and Skybox
     Scene* scene8 = new Scene();
 
     CompositeTransformation* tShrek = new CompositeTransformation();
-    tShrek->addTransformation(new Translate(-1.0f, 0.0f, 0.0f));
+    tShrek->addTransformation(new Translate(-1.0f, -1.0f, -3.5f));
     tShrek->addTransformation(new Scale(1.0f));
     DrawableObject* shrekObj = new DrawableObject(mShrek, spTexture, tShrek);
     shrekObj->setTexture(sceneTextures[0]);
     scene8->addObject(shrekObj);
 
     CompositeTransformation* tFiona = new CompositeTransformation();
-    tFiona->addTransformation(new Translate(1.0f, 0.0f, 0.0f));
+    tFiona->addTransformation(new Translate(1.0f, -1.0f, -3.5f));
     tFiona->addTransformation(new Scale(1.0f)); 
     DrawableObject* fionaObj = new DrawableObject(mFiona, spTexture, tFiona);
     fionaObj->setTexture(sceneTextures[1]);
     scene8->addObject(fionaObj);
 
     CompositeTransformation* tTexturedPlain = new CompositeTransformation();
-    tTexturedPlain->addTransformation(new Translate(0.0f, 0.0f, 0.0f));
+    tTexturedPlain->addTransformation(new Translate(0.0f, -1.0f, -3.5f));
     tTexturedPlain->addTransformation(new Scale(2.0f));
     DrawableObject* texturedPlainObj = new DrawableObject(mTexturedPlain, spTexture, tTexturedPlain);
     texturedPlainObj->setTexture(sceneTextures[2]);
     scene8->addObject(texturedPlainObj);
 
-    Texture* cubemapTexture = new Texture(skyboxFaces);
-    rm.addTexture(cubemapTexture);
     CompositeTransformation* tSkybox = new CompositeTransformation();
     DrawableObject* skyboxObj = new DrawableObject(mSkybox, spSkybox, tSkybox);
-    skyboxObj->setTexture(cubemapTexture);
+    skyboxObj->setTexture(sceneTextures[5]);
     scene8->setSkybox(skyboxObj);
 
     scene8->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
 
     scenes.push_back(scene8);
+
+	// 9th Scene: EB408 Scene
+	Scene* scene9 = new Scene();
+
+    CompositeTransformation* tEB408 = new CompositeTransformation();
+    tEB408->addTransformation(new Translate(4.0f, -1.0f, -2.0f));
+    tEB408->addTransformation(new Rotate(glm::radians(270.0f), 0.0f, 1.0f, 0.0f));
+    DrawableObject* eb408Obj = new DrawableObject(mEB408, spTexture, tEB408);
+    eb408Obj->setTexture(sceneTextures[3]);
+    scene9->addObject(eb408Obj);
+
+    CompositeTransformation* tDoor = new CompositeTransformation();
+    tDoor->addTransformation(tEB408);
+    tDoor->addTransformation(new Translate(-2.43f, 0.0f, 7.8f)); 
+    tDoor->addTransformation(new Scale(1.0f));
+    DrawableObject* doorObj = new DrawableObject(mDoor, spTexture, tDoor);
+    doorObj->setTexture(sceneTextures[4]);
+    scene9->addObject(doorObj);
+
+    CompositeTransformation* tWhiteboard = new CompositeTransformation();
+    tWhiteboard->addTransformation(tEB408);
+    tWhiteboard->addTransformation(new Translate(-3.81f, -0.1f, 3.5f)); 
+    tWhiteboard->addTransformation(new Scale(1.0f));
+    DrawableObject* whiteboardObj = new DrawableObject(mWhiteboard, spTexture, tWhiteboard);
+    whiteboardObj->setTexture(sceneTextures[6]);
+    scene9->addObject(whiteboardObj);
+
+    CompositeTransformation* tSkybox9 = new CompositeTransformation();
+    DrawableObject* skyboxObj9 = new DrawableObject(mSkybox, spSkybox, tSkybox9);
+    skyboxObj9->setTexture(sceneTextures[5]);
+    scene9->setSkybox(skyboxObj9);
+
+	scene9->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
+
+	scenes.push_back(scene9);
 
     return scenes;
 }
