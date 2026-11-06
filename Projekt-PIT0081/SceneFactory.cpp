@@ -59,25 +59,25 @@ std::vector<Texture*> SceneFactory::createTextures(ResourceManager& rm)
 {
     std::vector<std::string> skyboxFaces =
     {
-        "Models/skybox/cubemap/posx.jpg",
-        "Models/skybox/cubemap/negx.jpg",
-        "Models/skybox/cubemap/posy.jpg",
-        "Models/skybox/cubemap/negy.jpg",
-        "Models/skybox/cubemap/posz.jpg",
-        "Models/skybox/cubemap/negz.jpg"
+        "Texture/cubemap/posx.jpg",
+        "Texture/cubemap/negx.jpg",
+        "Texture/cubemap/posy.jpg",
+        "Texture/cubemap/negy.jpg",
+        "Texture/cubemap/posz.jpg",
+        "Texture/cubemap/negz.jpg"
     };
 
     std::vector<Texture*> textures =
     {
-        new Texture("Models/shrek/shrek.png"),
-        new Texture("Models/shrek/fiona.png"),
-        new Texture("Texture/wooden_fence.png"),
-        new Texture("Models/EB408/T_EB408.png"),
-        new Texture("Models/door/T_door_basecolor.png"),
+        new Texture("Texture/shrek.png"),
+        new Texture("Texture/fiona.png"),
+        new Texture("Texture/wooden_fence.jpg"),
+        new Texture("Texture/T_EB408.png"),
+        new Texture("Texture/T_door_basecolor.png"),
         new Texture(skyboxFaces),
-        new Texture("Models/Whiteboard/T_Whiteboard_BaseColor.png"),
-        new Texture("Models/lightbulb/Plastic_baseColor.jpg"),
-        new Texture("Models/school_table/white_wood.png")
+        new Texture("Texture/T_Whiteboard_BaseColor.png"),
+        new Texture("Texture/Plastic_baseColor.jpg"),
+        new Texture("Texture/white_wood.png")
     };
 
     for (Texture* tex : textures)
