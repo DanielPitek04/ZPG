@@ -11,6 +11,7 @@ Application::Application() : window(nullptr)
     camera = new Camera();
     light = new Light();
     forestLight = new Light();
+	classroomLight = new Light();
 }
 
 Application::~Application()
@@ -26,6 +27,7 @@ Application::~Application()
 
     delete camera;
     delete light;
+    delete classroomLight;
     delete forestLight;
 
     if (window)
@@ -57,6 +59,7 @@ void Application::initialization()
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_SAMPLES, 4);
 
     window = glfwCreateWindow(800, 600, "ZPG", NULL, NULL);
     if (!window)
@@ -78,13 +81,15 @@ void Application::initialization()
 
     glfwSetWindowUserPointer(window, this);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+
+    glEnable(GL_MULTISAMPLE);
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
 }
 
 void Application::createScenes()
 {
-    scenes = SceneFactory::createScenes(resourceManager, shaderManager, camera, light, forestLight);
+    scenes = SceneFactory::createScenes(resourceManager, shaderManager, camera, light, forestLight, classroomLight);
 }
 
 void Application::run()

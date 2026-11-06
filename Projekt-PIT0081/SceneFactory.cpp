@@ -51,6 +51,8 @@ void SceneFactory::createModels(ResourceManager& rm)
     rm.addModel(new Model("Models/EB408/EB408.obj"));
     rm.addModel(new Model("Models/door/Door.obj"));
     rm.addModel(new Model("Models/Whiteboard/Whiteboard.obj"));
+    rm.addModel(new Model("Models/lightbulb/chandelier.obj"));
+    rm.addModel(new Model("Models/school_table/table.obj"));
 }
 
 std::vector<Texture*> SceneFactory::createTextures(ResourceManager& rm)
@@ -73,7 +75,9 @@ std::vector<Texture*> SceneFactory::createTextures(ResourceManager& rm)
         new Texture("Models/EB408/T_EB408.png"),
         new Texture("Models/door/T_door_basecolor.png"),
         new Texture(skyboxFaces),
-        new Texture("Models/Whiteboard/T_Whiteboard_BaseColor.png")
+        new Texture("Models/Whiteboard/T_Whiteboard_BaseColor.png"),
+        new Texture("Models/lightbulb/Plastic_baseColor.jpg"),
+        new Texture("Models/school_table/white_wood.png")
     };
 
     for (Texture* tex : textures)
@@ -107,7 +111,19 @@ void SceneFactory::forestSceneLight(Light* forestLight, ShaderProgram* spTree, S
     forestLight->addObserver(spForestLambert);
 }
 
-std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManager& sm, Camera* camera, Light* light, Light* forestLight)
+void SceneFactory::classroomSceneLight(Light* classroomLight, ShaderProgram* a, ShaderProgram* l, ShaderProgram* p, ShaderProgram* b)
+{
+    classroomLight->setPosition(glm::vec3(0.0f, 1.49f, -2.0f));
+    classroomLight->setColor(glm::vec3(1.0f, 1.0f, 1.0f));
+    classroomLight->setAttenuation(1.0f, 0.02f, 0.005f);
+
+    classroomLight->addObserver(a);
+    classroomLight->addObserver(l);
+    classroomLight->addObserver(p);
+    classroomLight->addObserver(b);
+}
+
+std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManager& sm, Camera* camera, Light* light, Light* forestLight, Light* classroomLight)
 {
     srand(static_cast<unsigned int>(time(nullptr)));
     std::vector<Scene*> scenes;
@@ -136,6 +152,8 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     Model* mEB408 = rm.getModel(19);
     Model* mDoor = rm.getModel(20);
     Model* mWhiteboard = rm.getModel(21);
+	Model* mChandelier = rm.getModel(22);
+    Model* mSchoolTable = rm.getModel(23);
 
     std::vector<Texture*> sceneTextures = createTextures(rm);
 
@@ -148,6 +166,10 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     ShaderProgram* spBlinn = sm.createProgram("shaders/shader.vert", "shaders/blinn.frag", camera);
     ShaderProgram* spForestLambert = sm.createProgram("shaders/shader.vert", "shaders/lambert.frag", camera);
     ShaderProgram* spTexture = sm.createProgram("shaders/texture.vert", "shaders/texture.frag", camera);
+    ShaderProgram* spTexAmbient = sm.createProgram("shaders/texture.vert", "shaders/texture_ambient.frag", camera);
+    ShaderProgram* spTexLambert = sm.createProgram("shaders/texture.vert", "shaders/texture_lambert.frag", camera);
+    ShaderProgram* spTexPhong = sm.createProgram("shaders/texture.vert", "shaders/texture_phong.frag", camera);
+    ShaderProgram* spTexBlinn = sm.createProgram("shaders/texture.vert", "shaders/texture_blinn.frag", camera);
     ShaderProgram* spSkybox = sm.createProgram("shaders/skybox.vert", "shaders/skybox.frag", camera);
     ShaderProgram* spUI = sm.createProgram("shaders/basic.vert", "shaders/basic.frag");
     spUI->useProgram();
@@ -156,6 +178,8 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
 	spUI->unuseProgram();
 
     mainSceneLight(light, spAmbient, spLambert, spPhong, spBlinn);
+    classroomSceneLight(classroomLight, spTexAmbient, spTexLambert, spTexPhong, spTexBlinn);
+    forestSceneLight(forestLight, spTree, spClock, spForestLambert);
 
     CompositeTransformation* tLoginHUD = new CompositeTransformation();
     tLoginHUD->addTransformation(new Translate(0.75f, 0.8f, 0.0f));
@@ -198,8 +222,6 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
 
 	// 4th Scene: Night forest scene with firefly, moon, stars, and login object
     Scene* scene4 = new Scene();
-
-    forestSceneLight(forestLight, spTree, spClock, spForestLambert);
 
     CompositeTransformation* tFireflyNight = new CompositeTransformation();
     tFireflyNight->addTransformation(new Translate(0.0f, -0.2f, 0.0f));
@@ -445,15 +467,15 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     CompositeTransformation* tEB408 = new CompositeTransformation();
     tEB408->addTransformation(new Translate(4.0f, -1.0f, -2.0f));
     tEB408->addTransformation(new Rotate(glm::radians(270.0f), 0.0f, 1.0f, 0.0f));
-    DrawableObject* eb408Obj = new DrawableObject(mEB408, spTexture, tEB408);
+    DrawableObject* eb408Obj = new DrawableObject(mEB408, spTexLambert, tEB408);
     eb408Obj->setTexture(sceneTextures[3]);
     scene9->addObject(eb408Obj);
 
     CompositeTransformation* tDoor = new CompositeTransformation();
     tDoor->addTransformation(tEB408);
-    tDoor->addTransformation(new Translate(-2.43f, 0.0f, 7.8f)); 
+    tDoor->addTransformation(new Translate(-2.43f, 0.0f, 7.55f)); 
     tDoor->addTransformation(new Scale(1.0f));
-    DrawableObject* doorObj = new DrawableObject(mDoor, spTexture, tDoor);
+    DrawableObject* doorObj = new DrawableObject(mDoor, spTexPhong, tDoor);
     doorObj->setTexture(sceneTextures[4]);
     scene9->addObject(doorObj);
 
@@ -461,9 +483,48 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     tWhiteboard->addTransformation(tEB408);
     tWhiteboard->addTransformation(new Translate(-3.81f, -0.1f, 3.5f)); 
     tWhiteboard->addTransformation(new Scale(1.0f));
-    DrawableObject* whiteboardObj = new DrawableObject(mWhiteboard, spTexture, tWhiteboard);
+    DrawableObject* whiteboardObj = new DrawableObject(mWhiteboard, spTexPhong, tWhiteboard);
     whiteboardObj->setTexture(sceneTextures[6]);
     scene9->addObject(whiteboardObj);
+
+    CompositeTransformation* tChandelier = new CompositeTransformation();
+    tChandelier->addTransformation(new Translate(0.0f, 1.58f, -2.0f));
+    tChandelier->addTransformation(new Scale(0.8f)); 
+    DrawableObject* chandelierObj = new DrawableObject(mChandelier, spTexPhong, tChandelier);
+    chandelierObj->setTexture(sceneTextures[7]); 
+    scene9->addObject(chandelierObj);
+
+    CompositeTransformation* tShrekClass = new CompositeTransformation();
+    tShrekClass->addTransformation(new Translate(-1.0f, -1.0f, -1.0f)); 
+	tShrekClass->addTransformation(new Rotate(glm::radians(180.0f), 0.0f, 1.0f, 0.0f));
+    tShrekClass->addTransformation(new Scale(1.0f)); 
+    DrawableObject* shrekClassObj = new DrawableObject(mShrek, spTexPhong, tShrekClass);
+    shrekClassObj->setTexture(sceneTextures[0]); 
+    scene9->addObject(shrekClassObj);
+
+    CompositeTransformation* tTableShrek = new CompositeTransformation();
+    tTableShrek->addTransformation(new Translate(-1.0f, -0.1425f, -2.2f));
+    tTableShrek->addTransformation(new Rotate(glm::radians(90.0f), 0.0f, 1.0f, 0.0f)); 
+    tTableShrek->addTransformation(new Scale(0.25f)); 
+    DrawableObject* tableShrekObj = new DrawableObject(mSchoolTable, spTexPhong, tTableShrek);
+    tableShrekObj->setTexture(sceneTextures[8]);
+    scene9->addObject(tableShrekObj);
+
+    CompositeTransformation* tFionaClass = new CompositeTransformation();
+    tFionaClass->addTransformation(new Translate(1.0f, -1.0f, -1.0f)); 
+	tFionaClass->addTransformation(new Rotate(glm::radians(180.0f), 0.0f, 1.0f, 0.0f));
+    tFionaClass->addTransformation(new Scale(1.0f)); 
+    DrawableObject* fionaClassObj = new DrawableObject(mFiona, spTexPhong, tFionaClass);
+    fionaClassObj->setTexture(sceneTextures[1]); 
+    scene9->addObject(fionaClassObj);
+
+    CompositeTransformation* tTableFiona = new CompositeTransformation();
+    tTableFiona->addTransformation(new Translate(1.0f, -0.1425f, -2.2f)); 
+    tTableFiona->addTransformation(new Rotate(glm::radians(90.0f), 0.0f, 1.0f, 0.0f));
+    tTableFiona->addTransformation(new Scale(0.25f)); 
+    DrawableObject* tableFionaObj = new DrawableObject(mSchoolTable, spTexPhong, tTableFiona);
+    tableFionaObj->setTexture(sceneTextures[8]);
+    scene9->addObject(tableFionaObj);
 
     CompositeTransformation* tSkybox9 = new CompositeTransformation();
     DrawableObject* skyboxObj9 = new DrawableObject(mSkybox, spSkybox, tSkybox9);
