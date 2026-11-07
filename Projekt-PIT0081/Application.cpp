@@ -94,6 +94,6 @@ void Application::createScenes()
 
 void Application::run()
 {
-    Renderer renderer(window, scenes, camera);
+    Renderer renderer(window, scenes, camera, forestLight);
     renderer.run();
 }

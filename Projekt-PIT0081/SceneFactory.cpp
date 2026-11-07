@@ -2,11 +2,13 @@
 #include "Translate.h"
 #include "Rotate.h"
 #include "DynamicRotate.h"
+#include "DynamicTranslate.h"
 #include "Scale.h"
 #include "CompositeTransformation.h"
 #include "DrawableObject.h"
 #include "Material.h"
 #include "Texture.h"
+#include "LightFactory.h"
 
 #include "Models/sphere.h" 
 #include "Models/PIT0081.h"
@@ -88,41 +90,6 @@ std::vector<Texture*> SceneFactory::createTextures(ResourceManager& rm)
     return textures;
 }
 
-void SceneFactory::mainSceneLight(Light* light, ShaderProgram* spAmbient, ShaderProgram* spLambert, ShaderProgram* spPhong, ShaderProgram* spBlinn)
-{
-    light->setPosition(glm::vec3(0.0f, 0.0f, 0.0f));
-    light->setColor(glm::vec3(1.0f, 1.0f, 1.0f));
-    light->setAttenuation(1.0f, 0.09f, 0.032f);
-
-    light->addObserver(spAmbient);
-    light->addObserver(spLambert);
-    light->addObserver(spPhong);
-    light->addObserver(spBlinn);
-}
-
-void SceneFactory::forestSceneLight(Light* forestLight, ShaderProgram* spTree, ShaderProgram* spClock, ShaderProgram* spForestLambert)
-{
-    forestLight->setPosition(glm::vec3(0.0f, -0.2f, 0.0f));
-    forestLight->setColor(glm::vec3(1.0f, 0.85f, 0.3f));
-    forestLight->setAttenuation(1.0f, 1.2f, 2.5f);
-
-    forestLight->addObserver(spTree);
-    forestLight->addObserver(spClock);
-    forestLight->addObserver(spForestLambert);
-}
-
-void SceneFactory::classroomSceneLight(Light* classroomLight, ShaderProgram* a, ShaderProgram* l, ShaderProgram* p, ShaderProgram* b)
-{
-    classroomLight->setPosition(glm::vec3(0.0f, 1.49f, -2.0f));
-    classroomLight->setColor(glm::vec3(1.0f, 1.0f, 1.0f));
-    classroomLight->setAttenuation(1.0f, 0.02f, 0.005f);
-
-    classroomLight->addObserver(a);
-    classroomLight->addObserver(l);
-    classroomLight->addObserver(p);
-    classroomLight->addObserver(b);
-}
-
 std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManager& sm, Camera* camera, Light* light, Light* forestLight, Light* classroomLight)
 {
     srand(static_cast<unsigned int>(time(nullptr)));
@@ -177,9 +144,9 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     spUI->setUniform("projectionMatrix", glm::mat4(1.0f));
 	spUI->unuseProgram();
 
-    mainSceneLight(light, spAmbient, spLambert, spPhong, spBlinn);
-    classroomSceneLight(classroomLight, spTexAmbient, spTexLambert, spTexPhong, spTexBlinn);
-    forestSceneLight(forestLight, spTree, spClock, spForestLambert);
+    LightFactory::createMainLight(light, spAmbient, spLambert, spPhong, spBlinn);
+    LightFactory::createClassroomLight(classroomLight, spTexAmbient, spTexLambert, spTexPhong, spTexBlinn);
+    LightFactory::createForestLight(forestLight, spTree, spClock, spForestLambert);
 
     CompositeTransformation* tLoginHUD = new CompositeTransformation();
     tLoginHUD->addTransformation(new Translate(0.75f, 0.8f, 0.0f));
@@ -224,7 +191,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     Scene* scene4 = new Scene();
 
     CompositeTransformation* tFireflyNight = new CompositeTransformation();
-    tFireflyNight->addTransformation(new Translate(0.0f, -0.2f, 0.0f));
+    tFireflyNight->addTransformation(new DynamicTranslate(2.0f, 0.5f, 1.5f, 0.3f));
     tFireflyNight->addTransformation(new Scale(0.02f));
     DrawableObject* fireflyNightObj = new DrawableObject(mSphere, spAmbient, tFireflyNight, glm::vec3(1.0f, 1.0f, 0.0f));
     fireflyNightObj->getMaterial().ambientStrength = 1.0f;

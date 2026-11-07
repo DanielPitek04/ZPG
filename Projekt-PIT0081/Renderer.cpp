@@ -1,7 +1,7 @@
 #include "Renderer.h"
 
-Renderer::Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, Camera* camera)
-    : window(window), scenes(scenes), camera(camera)
+Renderer::Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, Camera* camera, Light* forestLight)
+    : window(window), scenes(scenes), camera(camera), forestLight(forestLight)
 {
     glfwSetWindowUserPointer(window, this);
     glfwSetCursorPosCallback(window, Renderer::cursor_callback);
@@ -76,6 +76,16 @@ void Renderer::run()
         if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) { camera->moveBackward(distance); }
         if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) { camera->moveLeft(distance); }
         if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) { camera->moveRight(distance); }
+
+        if (currentSceneIndex == 3)
+        {
+            float time = static_cast<float>(glfwGetTime());
+            float x = 2.0f * cos(time * 0.5f); 
+            float z = 2.0f * sin(time * 0.5f); 
+            float y = 0.3f * sin(time * 1.5f);
+
+            forestLight->setPosition(glm::vec3(x, y, z));
+        }
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 

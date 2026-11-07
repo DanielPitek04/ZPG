@@ -7,6 +7,7 @@
 #include "DrawableObject.h"
 #include "ComponentTransformation.h"
 #include "Camera.h"
+#include "Light.h"
 
 class Renderer
 {
@@ -15,6 +16,7 @@ private:
     std::vector<Scene*>& scenes;
     int currentSceneIndex = 0;
     Camera* camera;
+    Light* forestLight;
 
     double lastX = 400.0;
     double lastY = 300.0;
@@ -24,7 +26,7 @@ private:
     static void window_size_callback(GLFWwindow* window, int width, int height);
 
 public:
-    Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, Camera* camera);
+    Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, Camera* camera, Light* forestLight);
     
     void run();
 };

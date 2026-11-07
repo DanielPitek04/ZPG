@@ -147,8 +147,10 @@
     <ClCompile Include="CompositeTransformation.cpp" />
     <ClCompile Include="DrawableObject.cpp" />
     <ClCompile Include="DynamicRotate.cpp" />
+    <ClCompile Include="DynamicTranslate.cpp" />
     <ClCompile Include="gl.c" />
     <ClCompile Include="Light.cpp" />
+    <ClCompile Include="LightFactory.cpp" />
     <ClCompile Include="Material.cpp" />
     <ClCompile Include="Model.cpp" />
     <ClCompile Include="main.cpp" />
@@ -175,7 +177,9 @@
     <ClInclude Include="CompositeTransformation.h" />
     <ClInclude Include="DrawableObject.h" />
     <ClInclude Include="DynamicRotate.h" />
+    <ClInclude Include="DynamicTranslate.h" />
     <ClInclude Include="Light.h" />
+    <ClInclude Include="LightFactory.h" />
     <ClInclude Include="Material.h" />
     <ClInclude Include="Model.h" />
     <ClInclude Include="ModelLoader.h" />
