@@ -1,10 +1,7 @@
 #include "Application.h"
 #include "SceneFactory.h"
 #include "Renderer.h"
-#include "CompositeTransformation.h"
-#include <iostream>
 #include <cstdlib>
-#include <ctime>
 
 Application::Application() : window(nullptr)
 {
@@ -60,6 +57,7 @@ void Application::initialization()
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_SAMPLES, 4);
+    glfwWindowHint(GLFW_STENCIL_BITS, 8);
 
     window = glfwCreateWindow(800, 600, "ZPG", NULL, NULL);
     if (!window)
@@ -78,9 +76,6 @@ void Application::initialization()
     }
 
     printVersionInfo();
-
-    glfwSetWindowUserPointer(window, this);
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 
     glEnable(GL_MULTISAMPLE);
     glEnable(GL_DEPTH_TEST);

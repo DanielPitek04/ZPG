@@ -1,0 +1,40 @@
+#pragma once
+
+#include <glad/gl.h>
+#include <GLFW/glfw3.h>
+#include <vector>
+#include <glm/glm.hpp>
+#include "Camera.h"
+#include "Scene.h"
+
+class SceneController
+{
+private:
+    GLFWwindow* window;
+    Camera* camera;
+    std::vector<Scene*>& scenes;
+    int& currentSceneIndex;
+
+    double lastX = 400.0;
+    double lastY = 300.0;
+    bool firstMouse = true;
+
+    int pendingClick = -1;
+    bool pendingPlant = false;     
+    int selectedObjectIndex = -1;
+    bool f_keyPressed = false;     
+
+    static void cursor_callback(GLFWwindow* window, double xpos, double ypos);
+    static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods);
+    static void window_size_callback(GLFWwindow* window, int width, int height);
+
+    void handleMouseClick(int button);
+    void handlePlanting();
+
+public:
+    SceneController(GLFWwindow* window, Camera* camera, std::vector<Scene*>& scenes, int& currentSceneIndex);
+
+    void initialize();
+    void processInput(float deltaTime);
+    void processPendingClick();
+};

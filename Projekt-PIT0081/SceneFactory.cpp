@@ -204,7 +204,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     moonNightObj->getMaterial().ambientStrength = 0.5f;
     scene4->addObject(moonNightObj);
 
-    for (int i = 0; i < 150; i++)
+    for (int i = 0; i < 100; i++)
     {
         float x = -15.0f + static_cast<float>(rand()) / RAND_MAX * 30.0f;
         float z = -15.0f + static_cast<float>(rand()) / RAND_MAX * 30.0f;
@@ -223,7 +223,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     groundNightObj->getMaterial().ambientStrength = 0.02f;
     scene4->addObject(groundNightObj);
 
-    for (int i = 0; i < 150; i++)
+    for (int i = 0; i < 90; i++)
     {
         float x = -6.0f + static_cast<float>(rand()) / RAND_MAX * 12.0f;
         float z = -6.0f + static_cast<float>(rand()) / RAND_MAX * 12.0f;
@@ -237,7 +237,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
         scene4->addObject(new DrawableObject(mTree, spTree, tTreeNight));
     }
 
-    for (int i = 0; i < 80; i++)
+    for (int i = 0; i < 50; i++)
     {
         float x = -6.0f + static_cast<float>(rand()) / RAND_MAX * 12.0f;
         float z = -6.0f + static_cast<float>(rand()) / RAND_MAX * 12.0f;

@@ -1,5 +1,4 @@
 #include "DrawableObject.h"
-#include <GLFW/glfw3.h>      
 
 DrawableObject::DrawableObject(Model* model, ShaderProgram* shaderProgram, ComponentTransformation* transformation, glm::vec3 color)
     : model(model), shaderProgram(shaderProgram), transformation(transformation)
@@ -34,6 +33,21 @@ Material& DrawableObject::getMaterial()
     return material;
 }
 
+Model* DrawableObject::getModel() const 
+{ 
+    return model; 
+}
+
+ShaderProgram* DrawableObject::getShaderProgram() const 
+{ 
+    return shaderProgram; 
+}
+
+Texture* DrawableObject::getTexture() const 
+{ 
+    return texture; 
+}
+
 void DrawableObject::draw() const
 {
     if (shaderProgram == nullptr || model == nullptr)
@@ -61,7 +75,10 @@ void DrawableObject::draw() const
     }
 
     glm::mat4 modelMatrix(1.0f);
-    if (transformation != nullptr) { modelMatrix = transformation->getMatrix(); }
+    if (transformation != nullptr) 
+    { 
+        modelMatrix = transformation->getMatrix();
+    }
     shaderProgram->setUniform("modelMatrix", modelMatrix);
 
     glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(modelMatrix)));

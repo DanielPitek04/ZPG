@@ -24,10 +24,13 @@ public:
 
     void setTransformation(ComponentTransformation* trans);
     void setMaterial(const Material& m);
-
     void setTexture(Texture* tex);
     void setColor(const glm::vec3& color);
 
     Material& getMaterial();
+    Model* getModel() const;
+    ShaderProgram* getShaderProgram() const;
+    Texture* getTexture() const;
+
     void draw() const;
 };
