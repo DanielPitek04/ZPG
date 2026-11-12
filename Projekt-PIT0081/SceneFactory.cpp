@@ -55,6 +55,7 @@ void SceneFactory::createModels(ResourceManager& rm)
     rm.addModel(new Model("Models/Whiteboard/Whiteboard.obj"));
     rm.addModel(new Model("Models/lightbulb/chandelier.obj"));
     rm.addModel(new Model("Models/school_table/table.obj"));
+	rm.addModel(new Model("Models/teren/teren.obj"));
 }
 
 std::vector<Texture*> SceneFactory::createTextures(ResourceManager& rm)
@@ -79,7 +80,8 @@ std::vector<Texture*> SceneFactory::createTextures(ResourceManager& rm)
         new Texture(skyboxFaces),
         new Texture("Texture/T_Whiteboard_BaseColor.png"),
         new Texture("Texture/Plastic_baseColor.jpg"),
-        new Texture("Texture/white_wood.png")
+        new Texture("Texture/white_wood.png"),
+        new Texture("Texture/grass.png")
     };
 
     for (Texture* tex : textures)
@@ -121,22 +123,27 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     Model* mWhiteboard = rm.getModel(21);
 	Model* mChandelier = rm.getModel(22);
     Model* mSchoolTable = rm.getModel(23);
+	Model* mTeren = rm.getModel(24);
 
     std::vector<Texture*> sceneTextures = createTextures(rm);
 
-    ShaderProgram* spBasic = sm.createProgram("shaders/basic.vert", "shaders/basic.frag", camera);
-    ShaderProgram* spTree = sm.createProgram("shaders/tree.vert", "shaders/tree.frag", camera);
-    ShaderProgram* spClock = sm.createProgram("shaders/clock.vert", "shaders/clock.frag", camera);
     ShaderProgram* spAmbient = sm.createProgram("shaders/shader.vert", "shaders/ambient.frag", camera);
     ShaderProgram* spLambert = sm.createProgram("shaders/shader.vert", "shaders/lambert.frag", camera);
     ShaderProgram* spPhong = sm.createProgram("shaders/shader.vert", "shaders/phong.frag", camera);
     ShaderProgram* spBlinn = sm.createProgram("shaders/shader.vert", "shaders/blinn.frag", camera);
+
+    ShaderProgram* spForestLTree = sm.createProgram("shaders/tree.vert", "shaders/lambert_tree.frag", camera);
+    ShaderProgram* spClock = sm.createProgram("shaders/clock.vert", "shaders/clock.frag", camera);
     ShaderProgram* spForestLambert = sm.createProgram("shaders/shader.vert", "shaders/lambert.frag", camera);
-    ShaderProgram* spTexture = sm.createProgram("shaders/texture.vert", "shaders/texture.frag", camera);
+
     ShaderProgram* spTexAmbient = sm.createProgram("shaders/texture.vert", "shaders/texture_ambient.frag", camera);
     ShaderProgram* spTexLambert = sm.createProgram("shaders/texture.vert", "shaders/texture_lambert.frag", camera);
     ShaderProgram* spTexPhong = sm.createProgram("shaders/texture.vert", "shaders/texture_phong.frag", camera);
     ShaderProgram* spTexBlinn = sm.createProgram("shaders/texture.vert", "shaders/texture_blinn.frag", camera);
+    ShaderProgram* spBasic = sm.createProgram("shaders/basic.vert", "shaders/basic.frag", camera);
+
+    ShaderProgram* spTexture = sm.createProgram("shaders/texture.vert", "shaders/texture.frag", camera);
+    ShaderProgram* spTree = sm.createProgram("shaders/tree.vert", "shaders/tree.frag", camera);
     ShaderProgram* spSkybox = sm.createProgram("shaders/skybox.vert", "shaders/skybox.frag", camera);
     ShaderProgram* spUI = sm.createProgram("shaders/basic.vert", "shaders/basic.frag");
     spUI->useProgram();
@@ -145,8 +152,8 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
 	spUI->unuseProgram();
 
     LightFactory::createMainLight(light, spAmbient, spLambert, spPhong, spBlinn);
+    LightFactory::createForestLight(forestLight, spForestLTree, spClock, spForestLambert);
     LightFactory::createClassroomLight(classroomLight, spTexAmbient, spTexLambert, spTexPhong, spTexBlinn);
-    LightFactory::createForestLight(forestLight, spTree, spClock, spForestLambert);
 
     CompositeTransformation* tLoginHUD = new CompositeTransformation();
     tLoginHUD->addTransformation(new Translate(0.75f, 0.8f, 0.0f));
@@ -234,7 +241,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
         tTreeNight->addTransformation(new Translate(x, -0.5f, z));
         tTreeNight->addTransformation(new Rotate(glm::radians(rotAngle), 0.0f, 1.0f, 0.0f));
         tTreeNight->addTransformation(new Scale(scale));
-        scene4->addObject(new DrawableObject(mTree, spTree, tTreeNight));
+        scene4->addObject(new DrawableObject(mTree, spForestLTree, tTreeNight));
     }
 
     for (int i = 0; i < 50; i++)
@@ -395,48 +402,15 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
 
     scenes.push_back(scene7);
 
-	// 8th Scene: Shrek and Fiona with Textured Plain and Skybox
-    Scene* scene8 = new Scene();
-
-    CompositeTransformation* tShrek = new CompositeTransformation();
-    tShrek->addTransformation(new Translate(-1.0f, -1.0f, -3.5f));
-    tShrek->addTransformation(new Scale(1.0f));
-    DrawableObject* shrekObj = new DrawableObject(mShrek, spTexture, tShrek);
-    shrekObj->setTexture(sceneTextures[0]);
-    scene8->addObject(shrekObj);
-
-    CompositeTransformation* tFiona = new CompositeTransformation();
-    tFiona->addTransformation(new Translate(1.0f, -1.0f, -3.5f));
-    tFiona->addTransformation(new Scale(1.0f)); 
-    DrawableObject* fionaObj = new DrawableObject(mFiona, spTexture, tFiona);
-    fionaObj->setTexture(sceneTextures[1]);
-    scene8->addObject(fionaObj);
-
-    CompositeTransformation* tTexturedPlain = new CompositeTransformation();
-    tTexturedPlain->addTransformation(new Translate(0.0f, -1.0f, -3.5f));
-    tTexturedPlain->addTransformation(new Scale(2.0f));
-    DrawableObject* texturedPlainObj = new DrawableObject(mTexturedPlain, spTexture, tTexturedPlain);
-    texturedPlainObj->setTexture(sceneTextures[2]);
-    scene8->addObject(texturedPlainObj);
-
-    CompositeTransformation* tSkybox = new CompositeTransformation();
-    DrawableObject* skyboxObj = new DrawableObject(mSkybox, spSkybox, tSkybox);
-    skyboxObj->setTexture(sceneTextures[5]);
-    scene8->setSkybox(skyboxObj);
-
-    scene8->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
-
-    scenes.push_back(scene8);
-
-	// 9th Scene: EB408 Scene
-	Scene* scene9 = new Scene();
+	// 8th Scene: EB408 Scene
+	Scene* scene8 = new Scene();
 
     CompositeTransformation* tEB408 = new CompositeTransformation();
     tEB408->addTransformation(new Translate(4.0f, -1.0f, -2.0f));
     tEB408->addTransformation(new Rotate(glm::radians(270.0f), 0.0f, 1.0f, 0.0f));
     DrawableObject* eb408Obj = new DrawableObject(mEB408, spTexLambert, tEB408);
     eb408Obj->setTexture(sceneTextures[3]);
-    scene9->addObject(eb408Obj);
+    scene8->addObject(eb408Obj);
 
     CompositeTransformation* tDoor = new CompositeTransformation();
     tDoor->addTransformation(tEB408);
@@ -444,7 +418,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     tDoor->addTransformation(new Scale(1.0f));
     DrawableObject* doorObj = new DrawableObject(mDoor, spTexPhong, tDoor);
     doorObj->setTexture(sceneTextures[4]);
-    scene9->addObject(doorObj);
+    scene8->addObject(doorObj);
 
     CompositeTransformation* tWhiteboard = new CompositeTransformation();
     tWhiteboard->addTransformation(tEB408);
@@ -452,14 +426,14 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     tWhiteboard->addTransformation(new Scale(1.0f));
     DrawableObject* whiteboardObj = new DrawableObject(mWhiteboard, spTexPhong, tWhiteboard);
     whiteboardObj->setTexture(sceneTextures[6]);
-    scene9->addObject(whiteboardObj);
+    scene8->addObject(whiteboardObj);
 
     CompositeTransformation* tChandelier = new CompositeTransformation();
     tChandelier->addTransformation(new Translate(0.0f, 1.58f, -2.0f));
     tChandelier->addTransformation(new Scale(0.8f)); 
     DrawableObject* chandelierObj = new DrawableObject(mChandelier, spTexPhong, tChandelier);
     chandelierObj->setTexture(sceneTextures[7]); 
-    scene9->addObject(chandelierObj);
+    scene8->addObject(chandelierObj);
 
     CompositeTransformation* tShrekClass = new CompositeTransformation();
     tShrekClass->addTransformation(new Translate(-1.0f, -1.0f, -1.0f)); 
@@ -467,7 +441,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     tShrekClass->addTransformation(new Scale(1.0f)); 
     DrawableObject* shrekClassObj = new DrawableObject(mShrek, spTexPhong, tShrekClass);
     shrekClassObj->setTexture(sceneTextures[0]); 
-    scene9->addObject(shrekClassObj);
+    scene8->addObject(shrekClassObj);
 
     CompositeTransformation* tTableShrek = new CompositeTransformation();
     tTableShrek->addTransformation(new Translate(-1.0f, -0.1425f, -2.2f));
@@ -475,7 +449,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     tTableShrek->addTransformation(new Scale(0.25f)); 
     DrawableObject* tableShrekObj = new DrawableObject(mSchoolTable, spTexPhong, tTableShrek);
     tableShrekObj->setTexture(sceneTextures[8]);
-    scene9->addObject(tableShrekObj);
+    scene8->addObject(tableShrekObj);
 
     CompositeTransformation* tFionaClass = new CompositeTransformation();
     tFionaClass->addTransformation(new Translate(1.0f, -1.0f, -1.0f)); 
@@ -483,7 +457,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     tFionaClass->addTransformation(new Scale(1.0f)); 
     DrawableObject* fionaClassObj = new DrawableObject(mFiona, spTexPhong, tFionaClass);
     fionaClassObj->setTexture(sceneTextures[1]); 
-    scene9->addObject(fionaClassObj);
+    scene8->addObject(fionaClassObj);
 
     CompositeTransformation* tTableFiona = new CompositeTransformation();
     tTableFiona->addTransformation(new Translate(1.0f, -0.1425f, -2.2f)); 
@@ -491,16 +465,66 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     tTableFiona->addTransformation(new Scale(0.25f)); 
     DrawableObject* tableFionaObj = new DrawableObject(mSchoolTable, spTexPhong, tTableFiona);
     tableFionaObj->setTexture(sceneTextures[8]);
-    scene9->addObject(tableFionaObj);
+    scene8->addObject(tableFionaObj);
 
-    CompositeTransformation* tSkybox9 = new CompositeTransformation();
-    DrawableObject* skyboxObj9 = new DrawableObject(mSkybox, spSkybox, tSkybox9);
-    skyboxObj9->setTexture(sceneTextures[5]);
-    scene9->setSkybox(skyboxObj9);
+    CompositeTransformation* tSkybox8 = new CompositeTransformation();
+    DrawableObject* skyboxObj8 = new DrawableObject(mSkybox, spSkybox, tSkybox8);
+    skyboxObj8->setTexture(sceneTextures[5]);
+    scene8->setSkybox(skyboxObj8);
 
-	scene9->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
+	scene8->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
 
-	scenes.push_back(scene9);
+	scenes.push_back(scene8);
+
+    // 9th Scene: Interactive Forest Scene with Trees, Bushes, and Login Object
+    Scene* scene9 = new Scene();
+
+    CompositeTransformation* tTeren = new CompositeTransformation();
+    tTeren->addTransformation(new Translate(0.0f, -1.0f, 0.0f));
+    tTeren->addTransformation(new Scale(0.4f));
+    DrawableObject* terenObj = new DrawableObject(mTeren, spTexAmbient, tTeren);
+    terenObj->getMaterial().ambientStrength = 0.5f;
+    terenObj->setTexture(sceneTextures[9]);
+    scene9->addObject(terenObj);
+
+    for (int i = 0; i < 30; i++)
+    {
+        float x = -10.0f + static_cast<float>(rand()) / RAND_MAX * 20.0f;
+        float z = -10.0f + static_cast<float>(rand()) / RAND_MAX * 20.0f;
+        float scale = 0.05f + static_cast<float>(rand()) / RAND_MAX * 0.08f;
+        float rotAngle = static_cast<float>(rand()) / RAND_MAX * 360.0f;
+
+        CompositeTransformation* tTreeTeren = new CompositeTransformation();
+        tTreeTeren->addTransformation(new Translate(x, -1.0f, z));
+        tTreeTeren->addTransformation(new Rotate(glm::radians(rotAngle), 0.0f, 1.0f, 0.0f));
+        tTreeTeren->addTransformation(new Scale(scale));
+        scene9->addObject(new DrawableObject(mTree, spTree, tTreeTeren));
+    }
+
+    for (int i = 0; i < 20; i++)
+    {
+        float x = -10.0f + static_cast<float>(rand()) / RAND_MAX * 20.0f;
+        float z = -10.0f + static_cast<float>(rand()) / RAND_MAX * 20.0f;
+        float scale = 0.08f + static_cast<float>(rand()) / RAND_MAX * 0.12f;
+        float rotAngle = static_cast<float>(rand()) / RAND_MAX * 360.0f;
+
+        CompositeTransformation* tBushTeren = new CompositeTransformation();
+        tBushTeren->addTransformation(new Translate(x, -1.0f, z));
+        tBushTeren->addTransformation(new Rotate(glm::radians(rotAngle), 0.0f, 1.0f, 0.0f));
+        tBushTeren->addTransformation(new Scale(scale));
+        DrawableObject* bushTerenObj = new DrawableObject(mBush, spAmbient, tBushTeren, glm::vec3(0.05f, 0.35f, 0.05f));
+        bushTerenObj->getMaterial().ambientStrength = 0.6f;
+        scene9->addObject(bushTerenObj);
+    }
+
+    CompositeTransformation* tSkybox = new CompositeTransformation();
+    DrawableObject* skyboxObj = new DrawableObject(mSkybox, spSkybox, tSkybox);
+    skyboxObj->setTexture(sceneTextures[5]);
+    scene9->setSkybox(skyboxObj);
+
+    scene9->addObject(new DrawableObject(mLogin, spUI, tLoginHUD));
+
+    scenes.push_back(scene9);
 
     return scenes;
 }

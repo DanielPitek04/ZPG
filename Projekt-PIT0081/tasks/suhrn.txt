@@ -1,7 +1,3 @@
-1. Splnené - 
-a) Knižnica stb_image bola pridaná a slúži na načítanie obrázkov (.png, .jpg) do pamäte s automatickým preklápaním (stbi_set_flip_vertically_on_load) osi Y pre OpenGL. Bolo to overené na modeli Shreka (PIT0081_1a.png).
-b) Aplikácia bola rozšírená o podporu viacerých modelov s rôznymi textúrami súčasne (postavy Shrek, Fiona a textúrovaná podlaha, fotka PIT0081_1b.png). 
-c) Do scény bol pridaný skybox (cubemap zo 6 textúr oblohy), ktorý kompletne obklopuje scénu (PIT0081_1c.png).
-
-2. Splnené - 
-Vytvoril som scénu učebne EB408 s načítaným modelom miestnosti, dverami, tabuľou, stropným lustrom, študentskými lavicami a modelmi Shreka s Fionou pod osvetlením. Obsah tabule som upravil tak, aby názorne prezentoval Phongov osvetľovací model a celá scéna bola zaznamenaná vo videu nahranom na Discord + Kelvin (PIT0081_2.mp4).
+1. Splnené -
+2. Splnené -
+3. Splnené -

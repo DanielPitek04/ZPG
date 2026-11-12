@@ -17,6 +17,7 @@ private:
     ComponentTransformation* transformation;
     Material material;
     Texture* texture = nullptr;
+    int id = 0;
 
 public:
     DrawableObject(Model* model, ShaderProgram* shaderProgram, ComponentTransformation* transformation, glm::vec3 color = glm::vec3(0.385f, 0.647f, 0.812f));
@@ -26,6 +27,9 @@ public:
     void setMaterial(const Material& m);
     void setTexture(Texture* tex);
     void setColor(const glm::vec3& color);
+
+    void setID(int newId) { id = newId; }
+    int getID() const { return id; }
 
     Material& getMaterial();
     Model* getModel() const;

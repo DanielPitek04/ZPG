@@ -1,8 +1,8 @@
 #pragma once
 
 #include <vector>
-#include <glm/glm.hpp>
 #include "DrawableObject.h"
+#include "Light.h"
 
 class Scene
 {
@@ -10,13 +10,21 @@ private:
     std::vector<DrawableObject*> objects;
     DrawableObject* skybox = nullptr;
 
+    int allocateId() const;
+
 public:
     Scene();
     ~Scene();
 
     void addObject(DrawableObject* obj);
     void removeObject(int index);
-    void plantObject(glm::vec3 pos, int selectedIndex = -1);
+    void removeObjectByID(int id);
+    int findIndexByID(int id) const;
+
+    void plantObject(glm::vec3 pos, int sourceId);
+    void plantMovingObject(glm::vec3 pA, glm::vec3 pB, int sourceId);
+
     void setSkybox(DrawableObject* sb);
+
     void draw() const;
 };

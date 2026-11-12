@@ -20,9 +20,15 @@ private:
     bool firstMouse = true;
 
     int pendingClick = -1;
-    bool pendingPlant = false;     
-    int selectedObjectIndex = -1;
-    bool f_keyPressed = false;     
+    bool pendingPlant = false;
+    int selectedObjectId = -1; 
+
+    bool f_keyPressed = false;
+    bool i_keyPressed = false;
+    bool x_keyPressed = false;
+
+    glm::vec3 pointA;
+    bool hasPointA;
 
     static void cursor_callback(GLFWwindow* window, double xpos, double ypos);
     static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods);
@@ -30,6 +36,7 @@ private:
 
     void handleMouseClick(int button);
     void handlePlanting();
+    void handleSetPathPoint();
 
 public:
     SceneController(GLFWwindow* window, Camera* camera, std::vector<Scene*>& scenes, int& currentSceneIndex);

@@ -3,7 +3,9 @@
 #include <cstdio>
 
 SceneController::SceneController(GLFWwindow* window, Camera* camera, std::vector<Scene*>& scenes, int& currentSceneIndex)
-    : window(window), camera(camera), scenes(scenes), currentSceneIndex(currentSceneIndex) {}
+    : window(window), camera(camera), scenes(scenes), currentSceneIndex(currentSceneIndex),
+    pointA(0.0f), hasPointA(false), i_keyPressed(false) {
+}
 
 void SceneController::initialize()
 {
@@ -17,10 +19,7 @@ void SceneController::initialize()
 void SceneController::cursor_callback(GLFWwindow* window, double xpos, double ypos)
 {
     SceneController* controller = static_cast<SceneController*>(glfwGetWindowUserPointer(window));
-    if (controller == nullptr || controller->camera == nullptr)
-    {
-        return;
-    }
+    if (controller == nullptr || controller->camera == nullptr) { return; }
 
     if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS)
     {
@@ -46,32 +45,26 @@ void SceneController::cursor_callback(GLFWwindow* window, double xpos, double yp
     }
 }
 
-void SceneController::mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
-{
-    SceneController* controller = static_cast<SceneController*>(glfwGetWindowUserPointer(window));
-    if (controller == nullptr)
-    {
-        return;
-    }
-
-    if (action == GLFW_PRESS && (button == GLFW_MOUSE_BUTTON_LEFT || button == GLFW_MOUSE_BUTTON_MIDDLE))
-    {
-        controller->pendingClick = button;
-    }
-}
-
 void SceneController::window_size_callback(GLFWwindow* window, int width, int height)
 {
     SceneController* controller = static_cast<SceneController*>(glfwGetWindowUserPointer(window));
-    if (controller == nullptr)
-    {
-        return;
-    }
+    if (controller == nullptr) { return; }
 
     glViewport(0, 0, width, height);
     if (width > 0 && height > 0 && controller->camera != nullptr)
     {
         controller->camera->updateAspectRatio(width, height);
+    }
+}
+
+void SceneController::mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
+{
+    SceneController* controller = static_cast<SceneController*>(glfwGetWindowUserPointer(window));
+    if (controller == nullptr) { return; }
+
+    if (action == GLFW_PRESS && button == GLFW_MOUSE_BUTTON_LEFT)
+    {
+        controller->pendingClick = button;
     }
 }
 
@@ -84,19 +77,13 @@ void SceneController::handleMouseClick(int button)
     glfwGetWindowSize(window, &winW, &winH);
     glfwGetFramebufferSize(window, &fbW, &fbH);
 
-    if (winW <= 0 || winH <= 0 || fbW <= 0 || fbH <= 0)
-    {
-        return;
-    }
+    if (winW <= 0 || winH <= 0 || fbW <= 0 || fbH <= 0) { return; }
 
     GLint x = static_cast<GLint>(xpos * fbW / winW);
     GLint y = static_cast<GLint>(ypos * fbH / winH);
     GLint newy = fbH - y - 1;
 
-    if (x < 0 || x >= fbW || newy < 0 || newy >= fbH)
-    {
-        return;
-    }
+    if (x < 0 || x >= fbW || newy < 0 || newy >= fbH) { return; }
 
     GLbyte color[4] = { 0 };
     GLfloat depth = 1.0f;
@@ -106,27 +93,24 @@ void SceneController::handleMouseClick(int button)
     glReadPixels(x, newy, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
     glReadPixels(x, newy, 1, 1, GL_STENCIL_INDEX, GL_UNSIGNED_INT, &index);
 
-    printf("Clicked on pixel %d, %d, color %02hhx%02hhx%02hhx%02hhx, depth %f, stencil index %u\n", x, y, color[0], color[1], color[2], color[3], depth, index);
+    if (currentSceneIndex < 0 || currentSceneIndex >= static_cast<int>(scenes.size())) { return; }
 
-    if (currentSceneIndex < 0 || currentSceneIndex >= static_cast<int>(scenes.size()))
-    {
-        return;
-    }
     Scene* activeScene = scenes[currentSceneIndex];
+    int objectIndex = activeScene->findIndexByID(static_cast<int>(index));
 
-    if (button == GLFW_MOUSE_BUTTON_LEFT && index > 0)
+    if (objectIndex >= 0)
     {
-        printf("You deleted object ID: %u\n", index);
-        activeScene->removeObject(static_cast<int>(index - 1));
-        selectedObjectIndex = -1; 
+        selectedObjectId = static_cast<int>(index);
+        printf("[PICKING] Picked object ID: %u\n", index);
     }
-    else if (button == GLFW_MOUSE_BUTTON_MIDDLE && index > 0)
+    else
     {
-        selectedObjectIndex = static_cast<int>(index - 1);
-        printf("You picked object ID: %u\n", index);
+        selectedObjectId = -1;
+        printf("[PICKING] Clicked into empty space (Stencil = 0)\n");
     }
 }
 
+// Keyboard P - Plant selected object
 void SceneController::handlePlanting()
 {
     double xpos, ypos;
@@ -136,19 +120,11 @@ void SceneController::handlePlanting()
     glfwGetWindowSize(window, &winW, &winH);
     glfwGetFramebufferSize(window, &fbW, &fbH);
 
-    if (winW <= 0 || winH <= 0 || fbW <= 0 || fbH <= 0)
-    {
-        return;
-    }
+    if (winW <= 0 || winH <= 0 || fbW <= 0 || fbH <= 0) { return; }
 
     GLint x = static_cast<GLint>(xpos * fbW / winW);
     GLint y = static_cast<GLint>(ypos * fbH / winH);
     GLint newy = fbH - y - 1;
-
-    if (x < 0 || x >= fbW || newy < 0 || newy >= fbH)
-    {
-        return;
-    }
 
     GLfloat depth = 1.0f;
     glReadPixels(x, newy, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
@@ -161,12 +137,65 @@ void SceneController::handlePlanting()
         glm::vec4 viewPort(0.0f, 0.0f, static_cast<float>(fbW), static_cast<float>(fbH));
 
         glm::vec3 pos = glm::unProject(screenX, view, projection, viewPort);
-        printf("Input F: unProject [%f,%f,%f]\n", pos.x, pos.y, pos.z);
 
         if (currentSceneIndex >= 0 && currentSceneIndex < static_cast<int>(scenes.size()))
         {
-            scenes[currentSceneIndex]->plantObject(pos, selectedObjectIndex);
+            scenes[currentSceneIndex]->plantObject(pos, selectedObjectId);
+            printf("[PLANTING] Planted object at position [%.2f, %.2f, %.2f]\n", pos.x, pos.y, pos.z);
         }
+    }
+}
+
+// Keyboard I - Set Path Points A/B for moving object
+void SceneController::handleSetPathPoint()
+{
+    double xpos, ypos;
+    glfwGetCursorPos(window, &xpos, &ypos);
+
+    int winW, winH, fbW, fbH;
+    glfwGetWindowSize(window, &winW, &winH);
+    glfwGetFramebufferSize(window, &fbW, &fbH);
+
+    if (winW <= 0 || winH <= 0 || fbW <= 0 || fbH <= 0) { return; }
+
+
+    GLint x = static_cast<GLint>(xpos * fbW / winW);
+    GLint y = static_cast<GLint>(ypos * fbH / winH);
+    GLint newy = fbH - y - 1;
+
+    GLfloat depth = 1.0f;
+    glReadPixels(x, newy, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
+
+    if (depth < 1.0f)
+    {
+        glm::vec3 screenX(static_cast<float>(x), static_cast<float>(newy), depth);
+        glm::mat4 view = camera->getViewMatrix();
+        glm::mat4 projection = camera->getProjectionMatrix();
+        glm::vec4 viewPort(0.0f, 0.0f, static_cast<float>(fbW), static_cast<float>(fbH));
+
+        glm::vec3 pos = glm::unProject(screenX, view, projection, viewPort);
+
+        if (!hasPointA)
+        {
+            pointA = pos;
+            hasPointA = true;
+            printf("[PATH] Point A saved: [%.2f, %.2f, %.2f]. Aim elsewhere and press I for Point B.\n", pos.x, pos.y, pos.z);
+        }
+        else
+        {
+            glm::vec3 pointB = pos;
+            hasPointA = false;
+            printf("[PATH] Point B saved: [%.2f, %.2f, %.2f]. Spawning moving object between A and B...\n", pos.x, pos.y, pos.z);
+
+            if (currentSceneIndex >= 0 && currentSceneIndex < static_cast<int>(scenes.size()))
+            {
+                scenes[currentSceneIndex]->plantMovingObject(pointA, pointB, selectedObjectId);
+            }
+        }
+    }
+    else
+    {
+        printf("[PATH] Clicked into the sky, point not saved.\n");
     }
 }
 
@@ -180,7 +209,7 @@ void SceneController::processInput(float deltaTime)
         glfwSetWindowShouldClose(window, true);
     }
 
-    if (glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS)
+    if (glfwGetKey(window, GLFW_KEY_P) == GLFW_PRESS)
     {
         if (!f_keyPressed)
         {
@@ -190,7 +219,39 @@ void SceneController::processInput(float deltaTime)
     }
     else
     {
-        f_keyPressed = false; 
+        f_keyPressed = false;
+    }
+
+    // Keyboard O - Delete selected object
+    if (glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS)
+    {
+        if (!x_keyPressed)
+        {
+            x_keyPressed = true;
+            if (selectedObjectId > 0 && currentSceneIndex >= 0 && currentSceneIndex < static_cast<int>(scenes.size()))
+            {
+                printf("[DELETE] Deleted object ID: %d\n", selectedObjectId);
+                scenes[currentSceneIndex]->removeObjectByID(selectedObjectId);
+                selectedObjectId = -1;
+            }
+        }
+    }
+    else
+    {
+        x_keyPressed = false;
+    }
+
+    if (glfwGetKey(window, GLFW_KEY_I) == GLFW_PRESS)
+    {
+        if (!i_keyPressed)
+        {
+            handleSetPathPoint();
+            i_keyPressed = true;
+        }
+    }
+    else
+    {
+        i_keyPressed = false;
     }
 
     for (int i = 0; i < static_cast<int>(scenes.size()) && i < 9; ++i)
@@ -198,7 +259,7 @@ void SceneController::processInput(float deltaTime)
         if (glfwGetKey(window, GLFW_KEY_1 + i) == GLFW_PRESS)
         {
             currentSceneIndex = i;
-            selectedObjectIndex = -1;
+            selectedObjectId = -1;
         }
     }
 
