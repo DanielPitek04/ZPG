@@ -4,8 +4,7 @@
 
 SceneController::SceneController(GLFWwindow* window, Camera* camera, std::vector<Scene*>& scenes, int& currentSceneIndex)
     : window(window), camera(camera), scenes(scenes), currentSceneIndex(currentSceneIndex),
-    pointA(0.0f), hasPointA(false), i_keyPressed(false) {
-}
+    pointA(0.0f), hasPointA(false), i_keyPressed(false) {}
 
 void SceneController::initialize()
 {
@@ -66,6 +65,10 @@ void SceneController::mouse_button_callback(GLFWwindow* window, int button, int 
     {
         controller->pendingClick = button;
     }
+    else if (action == GLFW_PRESS && button == GLFW_MOUSE_BUTTON_MIDDLE)
+    {
+        controller->clearSelection();
+    }
 }
 
 void SceneController::handleMouseClick(int button)
@@ -85,29 +88,55 @@ void SceneController::handleMouseClick(int button)
 
     if (x < 0 || x >= fbW || newy < 0 || newy >= fbH) { return; }
 
-    GLbyte color[4] = { 0 };
-    GLfloat depth = 1.0f;
     GLuint index = 0;
-
-    glReadPixels(x, newy, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, color);
-    glReadPixels(x, newy, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
     glReadPixels(x, newy, 1, 1, GL_STENCIL_INDEX, GL_UNSIGNED_INT, &index);
 
     if (currentSceneIndex < 0 || currentSceneIndex >= static_cast<int>(scenes.size())) { return; }
 
     Scene* activeScene = scenes[currentSceneIndex];
+
+    if (selectedObjectId > 0)
+    {
+        int oldIndex = activeScene->findIndexByID(selectedObjectId);
+        if (oldIndex >= 0)
+        {
+            activeScene->getObjects()[oldIndex]->setHighlighted(false);
+        }
+    }
+
     int objectIndex = activeScene->findIndexByID(static_cast<int>(index));
 
     if (objectIndex >= 0)
     {
         selectedObjectId = static_cast<int>(index);
-        printf("[PICKING] Picked object ID: %u\n", index);
+        activeScene->getObjects()[objectIndex]->setHighlighted(true);
+        printf("[PICKING] Picked object ID: %u (red highlighted)\n", index);
     }
     else
     {
         selectedObjectId = -1;
-        printf("[PICKING] Clicked into empty space (Stencil = 0)\n");
+        printf("[PICKING] Clicked on empty space (Stencil = 0)\n");
     }
+}
+
+void SceneController::clearSelection()
+{
+    if (currentSceneIndex >= 0 && currentSceneIndex < static_cast<int>(scenes.size()))
+    {
+        Scene* activeScene = scenes[currentSceneIndex];
+
+        if (selectedObjectId > 0)
+        {
+            int oldIndex = activeScene->findIndexByID(selectedObjectId);
+            if (oldIndex >= 0)
+            {
+                activeScene->getObjects()[oldIndex]->setHighlighted(false);
+            }
+        }
+    }
+
+    selectedObjectId = -1;
+    printf("[PICKING] Selection cleared (No object selected)\n");
 }
 
 // Keyboard P - Plant selected object
@@ -140,8 +169,8 @@ void SceneController::handlePlanting()
 
         if (currentSceneIndex >= 0 && currentSceneIndex < static_cast<int>(scenes.size()))
         {
-            scenes[currentSceneIndex]->plantObject(pos, selectedObjectId);
-            printf("[PLANTING] Planted object at position [%.2f, %.2f, %.2f]\n", pos.x, pos.y, pos.z);
+            glm::vec3 cameraPos = camera->getPosition();
+            scenes[currentSceneIndex]->plantObject(pos, selectedObjectId, cameraPos);
         }
     }
 }
@@ -157,7 +186,6 @@ void SceneController::handleSetPathPoint()
     glfwGetFramebufferSize(window, &fbW, &fbH);
 
     if (winW <= 0 || winH <= 0 || fbW <= 0 || fbH <= 0) { return; }
-
 
     GLint x = static_cast<GLint>(xpos * fbW / winW);
     GLint y = static_cast<GLint>(ypos * fbH / winH);

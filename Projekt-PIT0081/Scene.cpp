@@ -1,5 +1,6 @@
 #include "Scene.h"
 #include "Translate.h"
+#include "Rotate.h"
 #include "Scale.h"
 #include "ParametricMove.h"
 #include "CompositeTransformation.h"
@@ -81,7 +82,7 @@ int Scene::findIndexByID(int id) const
     return -1;
 }
 
-void Scene::plantObject(glm::vec3 pos, int sourceId)
+void Scene::plantObject(glm::vec3 pos, int sourceId, glm::vec3 cameraPos)
 {
     int sourceIndex = findIndexByID(sourceId);
     if (sourceIndex < 0)
@@ -92,9 +93,22 @@ void Scene::plantObject(glm::vec3 pos, int sourceId)
 
     DrawableObject* source = objects[sourceIndex];
 
+    glm::vec3 scaleOfObject(0.08f, 0.08f, 0.08f); 
+    if (source->getTransformation() != nullptr)
+    {
+        glm::mat4 originalScale = source->getTransformation()->getMatrix();
+        scaleOfObject.x = glm::length(glm::vec3(originalScale[0]));
+        scaleOfObject.y = glm::length(glm::vec3(originalScale[1]));
+        scaleOfObject.z = glm::length(glm::vec3(originalScale[2]));
+    }
+
+    glm::vec3 lookDir = cameraPos - pos;
+    float angle = atan2(lookDir.x, lookDir.z);
+
     CompositeTransformation* newTransform = new CompositeTransformation();
     newTransform->addTransformation(new Translate(pos.x, pos.y, pos.z));
-    newTransform->addTransformation(new Scale(0.08f));
+    newTransform->addTransformation(new Rotate(angle, 0.0f, 1.0f, 0.0f));
+    newTransform->addTransformation(new Scale(scaleOfObject.x, scaleOfObject.y, scaleOfObject.z));
 
     DrawableObject* newObj = new DrawableObject(source->getModel(), source->getShaderProgram(), newTransform);
     newObj->setMaterial(source->getMaterial());
@@ -119,9 +133,18 @@ void Scene::plantMovingObject(glm::vec3 pA, glm::vec3 pB, int sourceId)
 
     DrawableObject* source = objects[sourceIndex];
 
+    glm::vec3 scaleOfObject(0.08f, 0.08f, 0.08f);
+    if (source->getTransformation() != nullptr)
+    {
+        glm::mat4 originalScale = source->getTransformation()->getMatrix();
+        scaleOfObject.x = glm::length(glm::vec3(originalScale[0]));
+        scaleOfObject.y = glm::length(glm::vec3(originalScale[1]));
+        scaleOfObject.z = glm::length(glm::vec3(originalScale[2]));
+    }
+
     CompositeTransformation* newTransform = new CompositeTransformation();
     newTransform->addTransformation(new ParametricMove(pA, pB, 0.5f));
-    newTransform->addTransformation(new Scale(0.08f));
+    newTransform->addTransformation(new Scale(scaleOfObject.x, scaleOfObject.y, scaleOfObject.z));
 
     DrawableObject* newObj = new DrawableObject(source->getModel(), source->getShaderProgram(), newTransform);
     newObj->setMaterial(source->getMaterial());

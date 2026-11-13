@@ -10,6 +10,7 @@ uniform vec3 lightPosition;
 uniform vec3 lightColor;
 uniform vec3 attenuationCoeffs;
 uniform float ambientStrength; 
+uniform int   u_isHighlighted;
 
 float attenuation(float d, vec3 coeffs)
 {
@@ -29,5 +30,12 @@ void main()
     float dist = length(lightPosition - worldPosition);
     float att = attenuation(dist, attenuationCoeffs);
 
-    fragColor = vec4(ambient + (diffuse * att), 1.0);
+    if (u_isHighlighted == 1)
+    {
+        fragColor = vec4(1.0, 0.0, 0.0, 1.0);
+    }
+    else
+    {
+        fragColor = vec4(ambient + (diffuse * att), 1.0);
+    }
 }

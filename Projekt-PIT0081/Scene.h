@@ -2,7 +2,7 @@
 
 #include <vector>
 #include "DrawableObject.h"
-#include "Light.h"
+#include <glm/glm.hpp>
 
 class Scene
 {
@@ -21,10 +21,11 @@ public:
     void removeObjectByID(int id);
     int findIndexByID(int id) const;
 
-    void plantObject(glm::vec3 pos, int sourceId);
+    std::vector<DrawableObject*>& getObjects() { return objects; }
+
+    void plantObject(glm::vec3 pos, int sourceId, glm::vec3 cameraPos);
     void plantMovingObject(glm::vec3 pA, glm::vec3 pB, int sourceId);
 
     void setSkybox(DrawableObject* sb);
-
     void draw() const;
 };

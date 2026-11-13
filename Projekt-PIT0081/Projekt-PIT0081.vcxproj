@@ -154,6 +154,7 @@
     <ClCompile Include="Material.cpp" />
     <ClCompile Include="Model.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="ModelFactory.cpp" />
     <ClCompile Include="ModelLoader.cpp" />
     <ClCompile Include="Observer.cpp" />
     <ClCompile Include="ParametricMove.cpp" />
@@ -165,12 +166,14 @@
     <ClCompile Include="SceneController.cpp" />
     <ClCompile Include="SceneFactory.cpp" />
     <ClCompile Include="Shader.cpp" />
+    <ClCompile Include="ShaderFactory.cpp" />
     <ClCompile Include="ShaderManager.cpp" />
     <ClCompile Include="ShaderProgram.cpp" />
     <ClCompile Include="stb_image.cpp" />
     <ClCompile Include="Subject.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="ComponentTransformation.cpp" />
+    <ClCompile Include="TextureFactory.cpp" />
     <ClCompile Include="Translate.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -184,6 +187,7 @@
     <ClInclude Include="LightFactory.h" />
     <ClInclude Include="Material.h" />
     <ClInclude Include="Model.h" />
+    <ClInclude Include="ModelFactory.h" />
     <ClInclude Include="ModelLoader.h" />
     <ClInclude Include="Observer.h" />
     <ClInclude Include="ParametricMove.h" />
@@ -195,12 +199,14 @@
     <ClInclude Include="SceneController.h" />
     <ClInclude Include="SceneFactory.h" />
     <ClInclude Include="Shader.h" />
+    <ClInclude Include="ShaderFactory.h" />
     <ClInclude Include="ShaderManager.h" />
     <ClInclude Include="ShaderProgram.h" />
     <ClInclude Include="stb_image.h" />
     <ClInclude Include="Subject.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="ComponentTransformation.h" />
+    <ClInclude Include="TextureFactory.h" />
     <ClInclude Include="Translate.h" />
   </ItemGroup>
   <ItemGroup>

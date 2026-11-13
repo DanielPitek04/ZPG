@@ -35,6 +35,7 @@ private:
     static void window_size_callback(GLFWwindow* window, int width, int height);
 
     void handleMouseClick(int button);
+    void clearSelection();
     void handlePlanting();
     void handleSetPathPoint();
 

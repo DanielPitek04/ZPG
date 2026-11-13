@@ -6,6 +6,7 @@ uniform int   useVertexColor;
 uniform vec3  objectColor;
 uniform vec3  lightColor; 
 uniform float ambientStrength;
+uniform int u_isHighlighted;
 
 out vec4 fragColor;
 
@@ -23,5 +24,12 @@ void main()
 
     vec3 ambient = ambientStrength * lightColor * baseColor;
 
-    fragColor = vec4(ambient, 1.0);
+    if (u_isHighlighted == 1)
+    {
+        fragColor = vec4(1.0, 0.0, 0.0, 1.0);     
+    }
+    else
+    {
+        fragColor = vec4(ambient, 1.0); 
+    }
 }

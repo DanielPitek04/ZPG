@@ -6,12 +6,9 @@
 #include "ShaderManager.h"
 #include "Camera.h"
 #include "Light.h"
-#include "Texture.h"
 
 class SceneFactory
 {
 public:
-    static void createModels(ResourceManager& rm);
-    static std::vector<Texture*> createTextures(ResourceManager& rm);
     static std::vector<Scene*> createScenes(ResourceManager& rm, ShaderManager& sm, Camera* camera, Light* light, Light* forestLight, Light* classroomLight);
 };

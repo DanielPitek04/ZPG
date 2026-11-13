@@ -1,7 +1,8 @@
 #include "DrawableObject.h"
+#include <GLFW/glfw3.h>
 
 DrawableObject::DrawableObject(Model* model, ShaderProgram* shaderProgram, ComponentTransformation* transformation, glm::vec3 color)
-    : model(model), shaderProgram(shaderProgram), transformation(transformation)
+    : model(model), shaderProgram(shaderProgram), transformation(transformation), texture(nullptr), id(0), isHighlighted(false)
 {
     material.color = color;
 }
@@ -28,24 +29,49 @@ void DrawableObject::setMaterial(const Material& m)
     material = m;
 }
 
+void DrawableObject::setID(int newId)
+{
+    id = newId;
+}
+
+void DrawableObject::setHighlighted(bool hl)
+{
+    isHighlighted = hl;
+}
+
 Material& DrawableObject::getMaterial()
 {
     return material;
 }
 
-Model* DrawableObject::getModel() const 
-{ 
-    return model; 
+Model* DrawableObject::getModel() const
+{
+    return model;
 }
 
-ShaderProgram* DrawableObject::getShaderProgram() const 
-{ 
-    return shaderProgram; 
+ShaderProgram* DrawableObject::getShaderProgram() const
+{
+    return shaderProgram;
 }
 
-Texture* DrawableObject::getTexture() const 
-{ 
-    return texture; 
+Texture* DrawableObject::getTexture() const
+{
+    return texture;
+}
+
+ComponentTransformation* DrawableObject::getTransformation() const
+{
+    return transformation;
+}
+
+int DrawableObject::getID() const
+{
+    return id;
+}
+
+bool DrawableObject::getHighlighted() const
+{
+    return isHighlighted;
 }
 
 void DrawableObject::draw() const
@@ -57,7 +83,17 @@ void DrawableObject::draw() const
 
     shaderProgram->useProgram();
 
-    if (texture != nullptr) 
+
+    if (isHighlighted)
+    {
+        shaderProgram->setUniform("u_isHighlighted", 1);
+    }
+    else
+    {
+        shaderProgram->setUniform("u_isHighlighted", 0);
+    }
+
+    if (texture != nullptr)
     {
         texture->bind(0);
         shaderProgram->setUniform("textureUnitID", 0);
@@ -75,8 +111,8 @@ void DrawableObject::draw() const
     }
 
     glm::mat4 modelMatrix(1.0f);
-    if (transformation != nullptr) 
-    { 
+    if (transformation != nullptr)
+    {
         modelMatrix = transformation->getMatrix();
     }
     shaderProgram->setUniform("modelMatrix", modelMatrix);

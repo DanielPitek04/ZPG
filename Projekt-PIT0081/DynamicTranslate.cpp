@@ -4,8 +4,7 @@
 #include <cmath>
 
 DynamicTranslate::DynamicTranslate(float radius, float speed, float flySpeed, float flyHeight)
-    : radius(radius), speed(speed), flySpeed(flySpeed), flyHeight(flyHeight) {
-}
+    : radius(radius), speed(speed), flySpeed(flySpeed), flyHeight(flyHeight) {}
 
 glm::mat4 DynamicTranslate::getMatrix() const
 {

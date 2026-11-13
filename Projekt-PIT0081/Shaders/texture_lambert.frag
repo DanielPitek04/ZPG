@@ -9,6 +9,7 @@ uniform vec3  lightPosition;
 uniform vec3  lightColor;
 uniform vec3  attenuationCoeffs;
 uniform float ambientStrength;
+uniform int   u_isHighlighted; 
 
 out vec4 fragColor;
 
@@ -34,5 +35,12 @@ void main()
     vec3 ambient = ambientStrength * lightColor * baseColor;
     vec3 diffuse = diffuseFactor * lightColor * baseColor;
 
-    fragColor = vec4(ambient + diffuse * att, tex.a);
+    if (u_isHighlighted == 1)
+    {
+        fragColor = vec4(1.0, 0.0, 0.0, tex.a);
+    }
+    else
+    {
+        fragColor = vec4(ambient + diffuse * att, tex.a);
+    }
 }
