@@ -22,6 +22,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     srand(static_cast<unsigned int>(time(nullptr)));
     std::vector<Scene*> scenes;
 
+    // Loading models for the scenes
     ModelFactory::createModels(rm);
 
     Model* mLogin = rm.getModel(0);
@@ -50,8 +51,10 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     Model* mSchoolTable = rm.getModel(23);
     Model* mTeren = rm.getModel(24);
 
+	// Loading textures for the scenes
     std::vector<Texture*> sceneTextures = TextureFactory::createTextures(rm);
 
+    // Loading ShaderPrograms for the scenes
     ShaderFactory shaderFactory;
     shaderFactory.createShaders(sm, camera);
 
