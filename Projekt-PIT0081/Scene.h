@@ -21,7 +21,7 @@ public:
     void removeObjectByID(int id);
     int findIndexByID(int id) const;
 
-    std::vector<DrawableObject*>& getObjects() { return objects; }
+    std::vector<DrawableObject*>& getObjects();
 
     void plantObject(glm::vec3 pos, int sourceId, glm::vec3 cameraPos);
     void plantMovingObject(glm::vec3 pA, glm::vec3 pB, int sourceId);

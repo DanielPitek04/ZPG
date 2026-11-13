@@ -23,9 +23,9 @@ private:
     bool pendingPlant = false;
     int selectedObjectId = -1; 
 
-    bool f_keyPressed = false;
+    bool p_keyPressed = false;
     bool i_keyPressed = false;
-    bool x_keyPressed = false;
+    bool o_keyPressed = false;
 
     glm::vec3 pointA;
     bool hasPointA;

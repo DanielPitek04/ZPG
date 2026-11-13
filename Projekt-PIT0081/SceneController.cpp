@@ -239,23 +239,23 @@ void SceneController::processInput(float deltaTime)
 
     if (glfwGetKey(window, GLFW_KEY_P) == GLFW_PRESS)
     {
-        if (!f_keyPressed)
+        if (!p_keyPressed)
         {
             pendingPlant = true;
-            f_keyPressed = true;
+            p_keyPressed = true;
         }
     }
     else
     {
-        f_keyPressed = false;
+        p_keyPressed = false;
     }
 
     // Keyboard O - Delete selected object
     if (glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS)
     {
-        if (!x_keyPressed)
+        if (!o_keyPressed)
         {
-            x_keyPressed = true;
+            o_keyPressed = true;
             if (selectedObjectId > 0 && currentSceneIndex >= 0 && currentSceneIndex < static_cast<int>(scenes.size()))
             {
                 printf("[DELETE] Deleted object ID: %d\n", selectedObjectId);
@@ -266,7 +266,7 @@ void SceneController::processInput(float deltaTime)
     }
     else
     {
-        x_keyPressed = false;
+        o_keyPressed = false;
     }
 
     if (glfwGetKey(window, GLFW_KEY_I) == GLFW_PRESS)

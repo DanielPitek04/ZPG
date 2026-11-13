@@ -42,6 +42,11 @@ int Scene::allocateId() const
     return 0;
 }
 
+std::vector<DrawableObject*>& Scene::getObjects()
+{
+    return objects;
+}
+
 void Scene::addObject(DrawableObject* obj)
 {
     if (obj != nullptr)
