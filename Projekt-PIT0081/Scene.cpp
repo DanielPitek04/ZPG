@@ -4,9 +4,13 @@
 #include "Scale.h"
 #include "ParametricMove.h"
 #include "CompositeTransformation.h"
+#include "ShaderProgram.h"
 #include <cstdio>
 
-Scene::Scene() {}
+Scene::Scene()
+{
+    initLightUBO();
+}
 
 Scene::~Scene()
 {
@@ -16,8 +20,87 @@ Scene::~Scene()
     }
     objects.clear();
 
+    for (auto light : lights)
+    {
+        delete light;
+    }
+    lights.clear();
+    attachedLights.clear();
+
     delete skybox;
     skybox = nullptr;
+
+    if (lightUBO != 0)
+    {
+        glDeleteBuffers(1, &lightUBO);
+        lightUBO = 0;
+    }
+}
+
+void Scene::initLightUBO()
+{
+    glGenBuffers(1, &lightUBO);
+    glBindBuffer(GL_UNIFORM_BUFFER, lightUBO);
+    glBufferData(GL_UNIFORM_BUFFER, sizeof(GPULightData) * MAX_LIGHTS, nullptr, GL_DYNAMIC_DRAW);
+    glBindBufferBase(GL_UNIFORM_BUFFER, 0, lightUBO);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+}
+
+void Scene::updateLightsUBO() const
+{
+    if (lightUBO == 0)
+    {
+        return;
+    }
+
+    glBindBufferBase(GL_UNIFORM_BUFFER, 0, lightUBO);
+
+    std::vector<GPULightData> gpuLights;
+    size_t count = lights.size();
+    if (count > MAX_LIGHTS)
+    {
+        count = MAX_LIGHTS;
+    }
+    gpuLights.reserve(count);
+
+    for (size_t i = 0; i < count; ++i)
+    {
+        Light* l = lights[i];
+        GPULightData data;
+        data.position = glm::vec4(l->getPosition(), static_cast<float>(l->getType()));
+        data.direction = glm::vec4(l->getDirection(), l->isEnabled() ? 1.0f : 0.0f);
+        data.color = glm::vec4(l->getColor(), l->getCutOff());
+        data.attenuation = glm::vec4(l->getAttenuation(), l->getOuterCutOff());
+        gpuLights.push_back(data);
+    }
+
+    if (!gpuLights.empty())
+    {
+        glBindBuffer(GL_UNIFORM_BUFFER, lightUBO);
+        glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(GPULightData) * gpuLights.size(), gpuLights.data());
+        glBindBuffer(GL_UNIFORM_BUFFER, 0);
+    }
+}
+
+void Scene::addLight(Light* light)
+{
+    if (light != nullptr)
+    {
+        lights.push_back(light);
+    }
+}
+
+void Scene::attachLightToObject(DrawableObject* obj, Light* light)
+{
+    if (obj != nullptr && light != nullptr)
+    {
+        attachedLights.push_back({ obj, light });
+    }
+}
+
+const std::vector<Light*>& Scene::getLights() const
+{
+    return lights;
 }
 
 int Scene::allocateId() const
@@ -98,7 +181,7 @@ void Scene::plantObject(glm::vec3 pos, int sourceId, glm::vec3 cameraPos)
 
     DrawableObject* source = objects[sourceIndex];
 
-    glm::vec3 scaleOfObject(0.08f, 0.08f, 0.08f); 
+    glm::vec3 scaleOfObject(0.08f, 0.08f, 0.08f);
     if (source->getTransformation() != nullptr)
     {
         glm::mat4 originalScale = source->getTransformation()->getMatrix();
@@ -174,6 +257,26 @@ void Scene::setSkybox(DrawableObject* sb)
 
 void Scene::draw() const
 {
+    for (size_t i = 0; i < attachedLights.size(); ++i)
+    {
+        DrawableObject* obj = attachedLights[i].first;
+        Light* light = attachedLights[i].second;
+        if (obj != nullptr && light != nullptr && obj->getTransformation() != nullptr)
+        {
+            glm::mat4 modelMatrix = obj->getTransformation()->getMatrix();
+            glm::vec3 currentPos = glm::vec3(modelMatrix[3]);
+            light->setPosition(currentPos);
+        }
+    }
+
+    updateLightsUBO();
+
+    int activeLights = static_cast<int>(lights.size());
+    if (activeLights > MAX_LIGHTS)
+    {
+        activeLights = MAX_LIGHTS;
+    }
+
     if (skybox != nullptr)
     {
         glDepthFunc(GL_LEQUAL);
@@ -191,6 +294,13 @@ void Scene::draw() const
 
     for (size_t i = 0; i < objects.size(); ++i)
     {
+        ShaderProgram* shader = objects[i]->getShaderProgram();
+        if (shader != nullptr)
+        {
+            shader->useProgram();
+            shader->setUniform("numberOfLights", activeLights);
+        }
+
         glStencilFunc(GL_ALWAYS, objects[i]->getID(), 0xFF);
         objects[i]->draw();
     }

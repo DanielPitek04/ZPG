@@ -54,6 +54,11 @@ glm::vec3 Camera::getPosition() const
     return eye;
 }
 
+glm::vec3 Camera::getTarget() const
+{
+    return target;
+}
+
 void Camera::moveForward(float distance)
 {
     eye += distance * glm::normalize(target);

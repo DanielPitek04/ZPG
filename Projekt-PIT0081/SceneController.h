@@ -26,6 +26,7 @@ private:
     bool p_keyPressed = false;
     bool i_keyPressed = false;
     bool o_keyPressed = false;
+    bool f_keyPressed = false;
 
     glm::vec3 pointA;
     bool hasPointA;

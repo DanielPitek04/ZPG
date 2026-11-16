@@ -7,7 +7,6 @@
 #include "Translate.h"
 #include "Rotate.h"
 #include "DynamicRotate.h"
-#include "DynamicTranslate.h"
 #include "Scale.h"
 #include "CompositeTransformation.h"
 #include "DrawableObject.h"
@@ -39,10 +38,8 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     Model* mPillar = rm.getModel(11);
     Model* mUFO = rm.getModel(12);
     Model* mMars = rm.getModel(13);
-    Model* mTexturedPlain = rm.getModel(14);
     Model* mShrek = rm.getModel(15);
     Model* mFiona = rm.getModel(16);
-    Model* mToiled = rm.getModel(17);
     Model* mSkybox = rm.getModel(18);
     Model* mEB408 = rm.getModel(19);
     Model* mDoor = rm.getModel(20);
@@ -51,7 +48,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     Model* mSchoolTable = rm.getModel(23);
     Model* mTeren = rm.getModel(24);
 
-	// Loading textures for the scenes
+    // Loading textures for the scenes
     std::vector<Texture*> sceneTextures = TextureFactory::createTextures(rm);
 
     // Loading ShaderPrograms for the scenes
@@ -59,10 +56,9 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     shaderFactory.createShaders(sm, camera);
 
     LightFactory::createMainLight(light, shaderFactory.getAmbient(), shaderFactory.getLambert(), shaderFactory.getPhong(), shaderFactory.getBlinn());
-    LightFactory::createForestLight(forestLight, shaderFactory.getForestLTree(), shaderFactory.getClock(), shaderFactory.getForestLambert());
     LightFactory::createClassroomLight(classroomLight, shaderFactory.getTexAmbient(), shaderFactory.getTexLambert(), shaderFactory.getTexPhong(), shaderFactory.getTexBlinn());
 
-	// Common transformation for the login object in all scenes
+    // Common transformation for the login object in all scenes
     CompositeTransformation* tLoginHUD = new CompositeTransformation();
     tLoginHUD->addTransformation(new Translate(0.75f, 0.8f, 0.0f));
     tLoginHUD->addTransformation(new Scale(0.15f));
@@ -102,21 +98,16 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
 
     scenes.push_back(scene3);
 
-    // 4th Scene: Night forest scene with firefly, moon, stars, and login object
+    // 4th Scene: Night forest scene with fireflies, moon, stars, and login object
     Scene* scene4 = new Scene();
-
-    CompositeTransformation* tFireflyNight = new CompositeTransformation();
-    tFireflyNight->addTransformation(new DynamicTranslate(2.0f, 0.5f, 1.5f, 0.3f));
-    tFireflyNight->addTransformation(new Scale(0.02f));
-    DrawableObject* fireflyNightObj = new DrawableObject(mSphere, shaderFactory.getAmbient(), tFireflyNight, glm::vec3(1.0f, 1.0f, 0.0f));
-    fireflyNightObj->getMaterial().ambientStrength = 1.0f;
-    scene4->addObject(fireflyNightObj);
+    LightFactory::createFireflies(scene4, mSphere, shaderFactory.getAmbient(), 5);
+    LightFactory::createFlashlight(scene4, camera);
 
     CompositeTransformation* tMoonNight = new CompositeTransformation();
     tMoonNight->addTransformation(new Translate(0.0f, 3.5f, -8.0f));
     tMoonNight->addTransformation(new Scale(0.5f));
     DrawableObject* moonNightObj = new DrawableObject(mMoon, shaderFactory.getAmbient(), tMoonNight, glm::vec3(0.9f, 0.9f, 0.85f));
-    moonNightObj->getMaterial().ambientStrength = 0.5f;
+    moonNightObj->getMaterial().ambientStrength = 0.8f;
     scene4->addObject(moonNightObj);
 
     for (int i = 0; i < 100; i++)
@@ -134,8 +125,9 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     CompositeTransformation* tGroundNight = new CompositeTransformation();
     tGroundNight->addTransformation(new Translate(0.0f, -0.5f, 0.0f));
     tGroundNight->addTransformation(new Scale(8.0f));
-    DrawableObject* groundNightObj = new DrawableObject(mGround, shaderFactory.getForestLambert(), tGroundNight, glm::vec3(0.1f, 0.5f, 0.1f));
+    DrawableObject* groundNightObj = new DrawableObject(mGround, shaderFactory.getPhongMulti(), tGroundNight, glm::vec3(0.1f, 0.4f, 0.1f));
     groundNightObj->getMaterial().ambientStrength = 0.02f;
+    groundNightObj->getMaterial().specularStrength = 0.0f;
     scene4->addObject(groundNightObj);
 
     for (int i = 0; i < 90; i++)
@@ -149,7 +141,10 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
         tTreeNight->addTransformation(new Translate(x, -0.5f, z));
         tTreeNight->addTransformation(new Rotate(glm::radians(rotAngle), 0.0f, 1.0f, 0.0f));
         tTreeNight->addTransformation(new Scale(scale));
-        scene4->addObject(new DrawableObject(mTree, shaderFactory.getForestLTree(), tTreeNight));
+        DrawableObject* treeNightObj = new DrawableObject(mTree, shaderFactory.getPhongMultiTree(), tTreeNight);
+        treeNightObj->getMaterial().ambientStrength = 0.05f;
+        treeNightObj->getMaterial().specularStrength = 0.0f;
+        scene4->addObject(treeNightObj);
     }
 
     for (int i = 0; i < 50; i++)
@@ -163,8 +158,9 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
         tBushNight->addTransformation(new Translate(x, -0.5f, z));
         tBushNight->addTransformation(new Rotate(glm::radians(rotAngle), 0.0f, 1.0f, 0.0f));
         tBushNight->addTransformation(new Scale(scale));
-        DrawableObject* bushNightObj = new DrawableObject(mBush, shaderFactory.getForestLambert(), tBushNight, glm::vec3(0.05f, 0.35f, 0.05f));
-        bushNightObj->getMaterial().ambientStrength = 0.02f;
+        DrawableObject* bushNightObj = new DrawableObject(mBush, shaderFactory.getPhongMulti(), tBushNight, glm::vec3(0.05f, 0.35f, 0.05f));
+        bushNightObj->getMaterial().ambientStrength = 0.05f;
+        bushNightObj->getMaterial().specularStrength = 0.0f;
         scene4->addObject(bushNightObj);
     }
 
@@ -172,29 +168,29 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     tPillarNight1->addTransformation(new Translate(6.5f, -0.1f, 0.0f));
     tPillarNight1->addTransformation(new Rotate(glm::radians(-90.0f), 1.0f, 0.0f, 0.0f));
     tPillarNight1->addTransformation(new Scale(0.45f, 0.45f, 0.4f));
-    DrawableObject* pillarNightObj1 = new DrawableObject(mPillar, shaderFactory.getForestLambert(), tPillarNight1, glm::vec3(0.4f, 0.4f, 0.4f));
-    pillarNightObj1->getMaterial().ambientStrength = 0.02f;
+    DrawableObject* pillarNightObj1 = new DrawableObject(mPillar, shaderFactory.getPhongMulti(), tPillarNight1, glm::vec3(0.4f, 0.4f, 0.4f));
+    pillarNightObj1->getMaterial().ambientStrength = 0.05f;
     scene4->addObject(pillarNightObj1);
 
     CompositeTransformation* tClockNight1 = new CompositeTransformation();
     tClockNight1->addTransformation(new Translate(6.5f, 0.01f, 0.02f));
     tClockNight1->addTransformation(new Rotate(glm::radians(180.0f), 0.0f, 1.0f, 0.0f));
     tClockNight1->addTransformation(new Scale(-0.10f, 0.10f, 0.10f));
-    scene4->addObject(new DrawableObject(mClock, shaderFactory.getClock(), tClockNight1));
+    scene4->addObject(new DrawableObject(mClock, shaderFactory.getPhongMultiClock(), tClockNight1));
 
     CompositeTransformation* tPillarNight2 = new CompositeTransformation();
     tPillarNight2->addTransformation(new Translate(-6.5f, -0.1f, 2.0f));
     tPillarNight2->addTransformation(new Rotate(glm::radians(-90.0f), 1.0f, 0.0f, 0.0f));
     tPillarNight2->addTransformation(new Scale(0.45f, 0.45f, 0.4f));
-    DrawableObject* pillarNightObj2 = new DrawableObject(mPillar, shaderFactory.getForestLambert(), tPillarNight2, glm::vec3(0.4f, 0.4f, 0.4f));
-    pillarNightObj2->getMaterial().ambientStrength = 0.02f;
+    DrawableObject* pillarNightObj2 = new DrawableObject(mPillar, shaderFactory.getPhongMulti(), tPillarNight2, glm::vec3(0.4f, 0.4f, 0.4f));
+    pillarNightObj2->getMaterial().ambientStrength = 0.05f;
     scene4->addObject(pillarNightObj2);
 
     CompositeTransformation* tClockNight2 = new CompositeTransformation();
     tClockNight2->addTransformation(new Translate(-6.5f, 0.01f, 2.02f));
     tClockNight2->addTransformation(new Rotate(glm::radians(180.0f), 0.0f, 1.0f, 0.0f));
     tClockNight2->addTransformation(new Scale(-0.10f, 0.10f, 0.10f));
-    scene4->addObject(new DrawableObject(mClock, shaderFactory.getClock(), tClockNight2));
+    scene4->addObject(new DrawableObject(mClock, shaderFactory.getPhongMultiClock(), tClockNight2));
 
     scene4->addObject(new DrawableObject(mLogin, shaderFactory.getUI(), tLoginHUD));
 

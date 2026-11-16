@@ -282,6 +282,29 @@ void SceneController::processInput(float deltaTime)
         i_keyPressed = false;
     }
 
+    // Keyboard F - Toggle Flashlight (SPOTLIGHT)
+    if (glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS)
+    {
+        if (!f_keyPressed)
+        {
+            f_keyPressed = true;
+            if (currentSceneIndex >= 0 && currentSceneIndex < static_cast<int>(scenes.size()))
+            {
+                for (Light* l : scenes[currentSceneIndex]->getLights())
+                {
+                    if (l->getType() == LightType::SPOTLIGHT)
+                    {
+                        l->toggle();
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        f_keyPressed = false;
+    }
+
     for (int i = 0; i < static_cast<int>(scenes.size()) && i < 9; ++i)
     {
         if (glfwGetKey(window, GLFW_KEY_1 + i) == GLFW_PRESS)

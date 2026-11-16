@@ -27,6 +27,7 @@ public:
     void setUniform(const char* name, const glm::mat4& matrix) const;
     void setUniform(const char* name, const glm::mat3& matrix) const;
     void setUniform(const char* name, const glm::vec3& vec) const;
+    void setUniform(const char* name, const glm::vec4& vec) const;
     void setUniform(const char* name, float val) const;
     void setUniform(const char* name, int val) const;
 

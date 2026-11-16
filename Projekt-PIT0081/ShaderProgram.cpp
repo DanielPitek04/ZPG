@@ -35,6 +35,12 @@ ShaderProgram::ShaderProgram(Shader* vertexShader, Shader* fragmentShader) : id(
         glGetProgramInfoLog(id, sizeof(infoLog), nullptr, infoLog);
         std::cout << "Shader Program linking failed:\n" << infoLog << std::endl;
     }
+
+    GLuint blockIndex = glGetUniformBlockIndex(id, "LightBuffer");
+    if (blockIndex != GL_INVALID_INDEX)
+    {
+        glUniformBlockBinding(id, blockIndex, 0);
+    }
 }
 
 ShaderProgram::~ShaderProgram()
@@ -79,6 +85,15 @@ void ShaderProgram::setUniform(const char* name, const glm::vec3& vec) const
     if (loc != -1)
     {
         glUniform3fv(loc, 1, glm::value_ptr(vec));
+    }
+}
+
+void ShaderProgram::setUniform(const char* name, const glm::vec4& vec) const
+{
+    GLint loc = glGetUniformLocation(id, name);
+    if (loc != -1)
+    {
+        glUniform4fv(loc, 1, glm::value_ptr(vec));
     }
 }
 

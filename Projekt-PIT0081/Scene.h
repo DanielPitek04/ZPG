@@ -1,16 +1,35 @@
 #pragma once
 
 #include <vector>
-#include "DrawableObject.h"
+#include <utility>
+#include <glad/gl.h>
 #include <glm/glm.hpp>
+#include "DrawableObject.h"
+#include "Light.h"
+
+#define MAX_LIGHTS 10
+
+struct GPULightData
+{
+    glm::vec4 position;  
+    glm::vec4 direction; 
+    glm::vec4 color;      
+    glm::vec4 attenuation; 
+};
 
 class Scene
 {
 private:
     std::vector<DrawableObject*> objects;
+    std::vector<Light*> lights;
+    std::vector<std::pair<DrawableObject*, Light*>> attachedLights;
     DrawableObject* skybox = nullptr;
 
+    GLuint lightUBO = 0;
+
     int allocateId() const;
+    void initLightUBO();
+    void updateLightsUBO() const;
 
 public:
     Scene();
@@ -20,6 +39,10 @@ public:
     void removeObject(int index);
     void removeObjectByID(int id);
     int findIndexByID(int id) const;
+
+    void addLight(Light* light);
+    void attachLightToObject(DrawableObject* obj, Light* light);
+    const std::vector<Light*>& getLights() const;
 
     std::vector<DrawableObject*>& getObjects();
 
