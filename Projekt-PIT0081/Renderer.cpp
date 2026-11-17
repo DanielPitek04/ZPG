@@ -1,8 +1,8 @@
 #include "Renderer.h"
 #include <cmath>
 
-Renderer::Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, Camera* camera, Light* forestLight)
-    : window(window), scenes(scenes), forestLight(forestLight), sceneController(window, camera, scenes, currentSceneIndex)
+Renderer::Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, Camera* camera)
+    : window(window), scenes(scenes), sceneController(window, camera, scenes, currentSceneIndex)
 {
     sceneController.initialize();
 }

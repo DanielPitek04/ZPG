@@ -14,11 +14,9 @@ private:
     GLFWwindow* window;
     std::vector<Scene*>& scenes;
     int currentSceneIndex = 0;
-    Light* forestLight;
-
     SceneController sceneController;
 
 public:
-    Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, Camera* camera, Light* forestLight);
+    Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, Camera* camera);
     void run();
 };

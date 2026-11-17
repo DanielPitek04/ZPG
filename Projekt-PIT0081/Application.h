@@ -18,7 +18,6 @@ private:
     ShaderManager shaderManager;
     Camera* camera;
     Light* light;
-    Light* forestLight;
 	Light* classroomLight;
 
 public:
