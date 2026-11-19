@@ -60,12 +60,12 @@ vec3 calcLight(LightData light, vec3 normal, vec3 viewDir, vec3 baseColor)
         att = calcAttenuation(dist, light.attenuation.xyz);
 
         if (type == 2) 
-        {
-            float dotLF = dot(normalize(light.direction.xyz), -lightDir);
-            float alpha = light.attenuation.w; 
-            float beta = light.color.w;        
-            spotIntensity = clamp((dotLF - alpha) / (beta - alpha), 0.0, 1.0);
-        }
+	{
+    	    float dotLF = dot(normalize(light.direction.xyz), -lightDir);
+    	    float alpha = light.attenuation.w; 
+    	    float beta = light.color.w;        
+    	    spotIntensity = clamp((dotLF - alpha) / (beta - alpha), 0.0, 1.0);
+	}
     }
 
     float dotLN = max(dot(normal, lightDir), 0.0);

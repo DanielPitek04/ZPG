@@ -19,6 +19,7 @@ private:
     ShaderProgram* phongMulti = nullptr;
     ShaderProgram* phongMultiTree = nullptr;
     ShaderProgram* phongMultiClock = nullptr;
+    ShaderProgram* texPhongMulti = nullptr;
 
     ShaderProgram* basic = nullptr;
     ShaderProgram* texture = nullptr;
@@ -42,6 +43,7 @@ public:
     ShaderProgram* getPhongMulti() const;
     ShaderProgram* getPhongMultiTree() const;
     ShaderProgram* getPhongMultiClock() const;
+    ShaderProgram* getTexPhongMulti() const;
 
     ShaderProgram* getBasic() const;
     ShaderProgram* getTexture() const;

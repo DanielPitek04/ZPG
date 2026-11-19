@@ -2,14 +2,14 @@
 
 std::vector<Texture*> TextureFactory::createTextures(ResourceManager& rm)
 {
-    std::vector<std::string> skyboxFaces =
+    std::vector<std::string> forestSkyboxFaces =
     {
-        "Texture/cubemap/posx.jpg",
-        "Texture/cubemap/negx.jpg",
-        "Texture/cubemap/posy.jpg",
-        "Texture/cubemap/negy.jpg",
-        "Texture/cubemap/posz.jpg",
-        "Texture/cubemap/negz.jpg"
+        "Texture/forest_cubemap/posx.jpg",
+        "Texture/forest_cubemap/negx.jpg",
+        "Texture/forest_cubemap/posy.jpg",
+        "Texture/forest_cubemap/negy.jpg",
+        "Texture/forest_cubemap/posz.jpg",
+        "Texture/forest_cubemap/negz.jpg"
     };
 
     std::vector<Texture*> textures =
@@ -19,7 +19,7 @@ std::vector<Texture*> TextureFactory::createTextures(ResourceManager& rm)
         new Texture("Texture/wooden_fence.jpg"),
         new Texture("Texture/T_EB408.png"),
         new Texture("Texture/T_door_basecolor.png"),
-        new Texture(skyboxFaces),
+        new Texture(forestSkyboxFaces),
         new Texture("Texture/T_Whiteboard_BaseColor.png"),
         new Texture("Texture/Plastic_baseColor.jpg"),
         new Texture("Texture/white_wood.png"),

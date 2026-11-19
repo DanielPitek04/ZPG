@@ -7,7 +7,6 @@ void ShaderFactory::createShaders(ShaderManager& sm, Camera* camera)
     phong = sm.createProgram("shaders/shader.vert", "shaders/phong.frag", camera);
     blinn = sm.createProgram("shaders/shader.vert", "shaders/blinn.frag", camera);
 
-
     texAmbient = sm.createProgram("shaders/texture.vert", "shaders/texture_ambient.frag", camera);
     texLambert = sm.createProgram("shaders/texture.vert", "shaders/texture_lambert.frag", camera);
     texPhong = sm.createProgram("shaders/texture.vert", "shaders/texture_phong.frag", camera);
@@ -16,6 +15,7 @@ void ShaderFactory::createShaders(ShaderManager& sm, Camera* camera)
     phongMulti = sm.createProgram("shaders/shader.vert", "shaders/phong_multi.frag", camera);
     phongMultiTree = sm.createProgram("shaders/tree_multi.vert", "shaders/phong_multi_vcol.frag", camera);
     phongMultiClock = sm.createProgram("shaders/clock_multi.vert", "shaders/phong_multi_vcol.frag", camera);
+    texPhongMulti = sm.createProgram("shaders/texture.vert", "shaders/texture_phong_multi.frag", camera);
 
     basic = sm.createProgram("shaders/basic.vert", "shaders/basic.frag", camera);
     texture = sm.createProgram("shaders/texture.vert", "shaders/texture.frag", camera);
@@ -42,6 +42,7 @@ ShaderProgram* ShaderFactory::getTexBlinn() const { return texBlinn; }
 ShaderProgram* ShaderFactory::getPhongMulti() const { return phongMulti; }
 ShaderProgram* ShaderFactory::getPhongMultiTree() const { return phongMultiTree; }
 ShaderProgram* ShaderFactory::getPhongMultiClock() const { return phongMultiClock; }
+ShaderProgram* ShaderFactory::getTexPhongMulti() const { return texPhongMulti; }
 
 ShaderProgram* ShaderFactory::getBasic() const { return basic; }
 ShaderProgram* ShaderFactory::getTexture() const { return texture; }

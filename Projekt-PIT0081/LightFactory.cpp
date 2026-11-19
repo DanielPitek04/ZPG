@@ -22,7 +22,7 @@ void LightFactory::createFireflies(Scene* scene, Model* mSphere, ShaderProgram* 
     for (int i = 0; i < count; i++)
     {
         float x = -4.5f + static_cast<float>(rand()) / RAND_MAX * 9.0f;
-        float y = -0.35f + static_cast<float>(rand()) / RAND_MAX * 0.3f;
+        float y = -0.3f + static_cast<float>(rand()) / RAND_MAX * 0.55f;
         float z = -4.5f + static_cast<float>(rand()) / RAND_MAX * 9.0f;
         glm::vec3 startPos(x, y, z);
 
@@ -46,6 +46,7 @@ Light* LightFactory::createFlashlight(Scene* scene, Camera* camera)
     flashlight->setEnabled(false);
     flashlight->attachToCamera(camera);
     scene->addLight(flashlight);
+
     return flashlight;
 }
 

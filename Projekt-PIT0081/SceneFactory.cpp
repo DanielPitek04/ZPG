@@ -40,7 +40,7 @@ std::vector<Scene*> SceneFactory::createScenes(ResourceManager& rm, ShaderManage
     scenes.push_back(createScene1(rm, shaderFactory, tLoginHUD));
     scenes.push_back(createScene2(rm, shaderFactory, tLoginHUD));
     scenes.push_back(createScene3(rm, shaderFactory, tLoginHUD));
-    scenes.push_back(createScene4(rm, shaderFactory, camera, tLoginHUD));
+    scenes.push_back(createScene4(rm, shaderFactory, camera, sceneTextures, tLoginHUD));
     scenes.push_back(createScene5(rm, shaderFactory, tLoginHUD));
     scenes.push_back(createScene6(rm, shaderFactory, tLoginHUD));
     scenes.push_back(createScene7(rm, shaderFactory, tLoginHUD));
@@ -91,38 +91,39 @@ Scene* SceneFactory::createScene3(ResourceManager& rm, ShaderFactory& shaderFact
     return scene3;
 }
 
-Scene* SceneFactory::createScene4(ResourceManager& rm, ShaderFactory& shaderFactory, Camera* camera, CompositeTransformation* tLoginHUD)
+Scene* SceneFactory::createScene4(ResourceManager& rm, ShaderFactory& shaderFactory, Camera* camera, const std::vector<Texture*>& sceneTextures, CompositeTransformation* tLoginHUD)
 {
     Scene* scene4 = new Scene();
     LightFactory::createFireflies(scene4, rm.getModel(2), shaderFactory.getAmbient(), 5);
     LightFactory::createFlashlight(scene4, camera);
 
     CompositeTransformation* tMoonNight = new CompositeTransformation();
-    tMoonNight->addTransformation(new Translate(0.0f, 3.5f, -8.0f));
-    tMoonNight->addTransformation(new Scale(0.5f));
+    tMoonNight->addTransformation(new Translate(0.0f, 8.5f, -18.0f));
+    tMoonNight->addTransformation(new Scale(0.85f));
     DrawableObject* moonNightObj = new DrawableObject(rm.getModel(5), shaderFactory.getAmbient(), tMoonNight, glm::vec3(0.9f, 0.9f, 0.85f));
     moonNightObj->getMaterial().ambientStrength = 0.8f;
     scene4->addObject(moonNightObj);
 
-    for (int i = 0; i < 100; i++)
+    CompositeTransformation* tTerenNight = new CompositeTransformation();
+    tTerenNight->addTransformation(new Translate(0.0f, -0.5f, 0.0f));
+    tTerenNight->addTransformation(new Scale(0.4f));
+    DrawableObject* terenNightObj = new DrawableObject(rm.getModel(24), shaderFactory.getTexPhongMulti(), tTerenNight);
+    terenNightObj->getMaterial().ambientStrength = 0.03f;
+    terenNightObj->getMaterial().specularStrength = 0.0f;
+    terenNightObj->setTexture(sceneTextures[9]);
+    scene4->addObject(terenNightObj);
+
+    for (int i = 0; i < 120; i++)
     {
-        float x = -15.0f + static_cast<float>(rand()) / RAND_MAX * 30.0f;
-        float z = -15.0f + static_cast<float>(rand()) / RAND_MAX * 30.0f;
-        float y = 2.0f + static_cast<float>(rand()) / RAND_MAX * 10.0f;
+        float x = -22.0f + static_cast<float>(rand()) / RAND_MAX * 44.0f;
+        float z = -22.0f + static_cast<float>(rand()) / RAND_MAX * 44.0f;
+        float y = 7.5f + static_cast<float>(rand()) / RAND_MAX * 12.0f; 
 
         CompositeTransformation* tStarNight = new CompositeTransformation();
         tStarNight->addTransformation(new Translate(x, y, z));
-        tStarNight->addTransformation(new Scale(0.015f));
+        tStarNight->addTransformation(new Scale(0.03f)); 
         scene4->addObject(new DrawableObject(rm.getModel(6), shaderFactory.getBasic(), tStarNight));
     }
-
-    CompositeTransformation* tGroundNight = new CompositeTransformation();
-    tGroundNight->addTransformation(new Translate(0.0f, -0.5f, 0.0f));
-    tGroundNight->addTransformation(new Scale(8.0f));
-    DrawableObject* groundNightObj = new DrawableObject(rm.getModel(9), shaderFactory.getPhongMulti(), tGroundNight, glm::vec3(0.1f, 0.4f, 0.1f));
-    groundNightObj->getMaterial().ambientStrength = 0.02f;
-    groundNightObj->getMaterial().specularStrength = 0.0f;
-    scene4->addObject(groundNightObj);
 
     for (int i = 0; i < 90; i++)
     {
@@ -145,15 +146,15 @@ Scene* SceneFactory::createScene4(ResourceManager& rm, ShaderFactory& shaderFact
     {
         float x = -6.0f + static_cast<float>(rand()) / RAND_MAX * 12.0f;
         float z = -6.0f + static_cast<float>(rand()) / RAND_MAX * 12.0f;
-        float scale = 0.08f + static_cast<float>(rand()) / RAND_MAX * 0.12f;
+        float scale = 0.22f + static_cast<float>(rand()) / RAND_MAX * 0.25f; 
         float rotAngle = static_cast<float>(rand()) / RAND_MAX * 360.0f;
 
         CompositeTransformation* tBushNight = new CompositeTransformation();
         tBushNight->addTransformation(new Translate(x, -0.5f, z));
         tBushNight->addTransformation(new Rotate(glm::radians(rotAngle), 0.0f, 1.0f, 0.0f));
         tBushNight->addTransformation(new Scale(scale));
-        DrawableObject* bushNightObj = new DrawableObject(rm.getModel(8), shaderFactory.getPhongMulti(), tBushNight, glm::vec3(0.05f, 0.35f, 0.05f));
-        bushNightObj->getMaterial().ambientStrength = 0.05f;
+        DrawableObject* bushNightObj = new DrawableObject(rm.getModel(8), shaderFactory.getPhongMulti(), tBushNight, glm::vec3(0.08f, 0.45f, 0.08f));
+        bushNightObj->getMaterial().ambientStrength = 0.08f; 
         bushNightObj->getMaterial().specularStrength = 0.0f;
         scene4->addObject(bushNightObj);
     }
@@ -323,7 +324,6 @@ Scene* SceneFactory::createScene8(ResourceManager& rm, ShaderFactory& shaderFact
     CompositeTransformation* tDoor = new CompositeTransformation();
     tDoor->addTransformation(tEB408);
     tDoor->addTransformation(new Translate(-2.43f, 0.0f, 7.55f));
-    tDoor->addTransformation(new Scale(1.0f));
     DrawableObject* doorObj = new DrawableObject(rm.getModel(20), shaderFactory.getTexPhong(), tDoor);
     doorObj->setTexture(sceneTextures[4]);
     scene8->addObject(doorObj);
@@ -331,7 +331,6 @@ Scene* SceneFactory::createScene8(ResourceManager& rm, ShaderFactory& shaderFact
     CompositeTransformation* tWhiteboard = new CompositeTransformation();
     tWhiteboard->addTransformation(tEB408);
     tWhiteboard->addTransformation(new Translate(-3.81f, -0.1f, 3.5f));
-    tWhiteboard->addTransformation(new Scale(1.0f));
     DrawableObject* whiteboardObj = new DrawableObject(rm.getModel(21), shaderFactory.getTexPhong(), tWhiteboard);
     whiteboardObj->setTexture(sceneTextures[6]);
     scene8->addObject(whiteboardObj);
@@ -346,7 +345,6 @@ Scene* SceneFactory::createScene8(ResourceManager& rm, ShaderFactory& shaderFact
     CompositeTransformation* tShrekClass = new CompositeTransformation();
     tShrekClass->addTransformation(new Translate(-1.0f, -1.0f, -1.0f));
     tShrekClass->addTransformation(new Rotate(glm::radians(180.0f), 0.0f, 1.0f, 0.0f));
-    tShrekClass->addTransformation(new Scale(1.0f));
     DrawableObject* shrekClassObj = new DrawableObject(rm.getModel(15), shaderFactory.getTexPhong(), tShrekClass);
     shrekClassObj->setTexture(sceneTextures[0]);
     scene8->addObject(shrekClassObj);
@@ -362,7 +360,6 @@ Scene* SceneFactory::createScene8(ResourceManager& rm, ShaderFactory& shaderFact
     CompositeTransformation* tFionaClass = new CompositeTransformation();
     tFionaClass->addTransformation(new Translate(1.0f, -1.0f, -1.0f));
     tFionaClass->addTransformation(new Rotate(glm::radians(180.0f), 0.0f, 1.0f, 0.0f));
-    tFionaClass->addTransformation(new Scale(1.0f));
     DrawableObject* fionaClassObj = new DrawableObject(rm.getModel(16), shaderFactory.getTexPhong(), tFionaClass);
     fionaClassObj->setTexture(sceneTextures[1]);
     scene8->addObject(fionaClassObj);
