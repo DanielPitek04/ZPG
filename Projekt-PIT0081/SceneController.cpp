@@ -237,6 +237,7 @@ void SceneController::processInput(float deltaTime)
         glfwSetWindowShouldClose(window, true);
     }
 
+    // Keyboard P - Copy paste objects
     if (glfwGetKey(window, GLFW_KEY_P) == GLFW_PRESS)
     {
         if (!p_keyPressed)
@@ -269,6 +270,7 @@ void SceneController::processInput(float deltaTime)
         o_keyPressed = false;
     }
 
+    // Keyboard I - Parametric move 
     if (glfwGetKey(window, GLFW_KEY_I) == GLFW_PRESS)
     {
         if (!i_keyPressed)
@@ -303,6 +305,73 @@ void SceneController::processInput(float deltaTime)
     else
     {
         f_keyPressed = false;
+    }
+
+    // Keyboard G / H / J - Flashlight edge mode
+    if (glfwGetKey(window, GLFW_KEY_G) == GLFW_PRESS)
+    {
+        if (!g_keyPressed)
+        {
+            g_keyPressed = true;
+            if (currentSceneIndex >= 0 && currentSceneIndex < static_cast<int>(scenes.size()))
+            {
+                for (Light* l : scenes[currentSceneIndex]->getLights())
+                {
+                    if (l->getType() == LightType::SPOTLIGHT && l->isEnabled())
+                    {
+                        l->setSpotAngles(12.5f, 12.6f); 
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        g_keyPressed = false;
+    }
+
+    if (glfwGetKey(window, GLFW_KEY_H) == GLFW_PRESS)
+    {
+        if (!h_keyPressed)
+        {
+            h_keyPressed = true;
+            if (currentSceneIndex >= 0 && currentSceneIndex < static_cast<int>(scenes.size()))
+            {
+                for (Light* l : scenes[currentSceneIndex]->getLights())
+                {
+                    if (l->getType() == LightType::SPOTLIGHT && l->isEnabled())
+                    {
+                        l->setSpotAngles(12.5f, 14.8f); 
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        h_keyPressed = false;
+    }
+
+    if (glfwGetKey(window, GLFW_KEY_J) == GLFW_PRESS)
+    {
+        if (!j_keyPressed)
+        {
+            j_keyPressed = true;
+            if (currentSceneIndex >= 0 && currentSceneIndex < static_cast<int>(scenes.size()))
+            {
+                for (Light* l : scenes[currentSceneIndex]->getLights())
+                {
+                    if (l->getType() == LightType::SPOTLIGHT && l->isEnabled())
+                    {
+                        l->setSpotAngles(12.5f, 17.5f); 
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        j_keyPressed = false;
     }
 
     for (int i = 0; i < static_cast<int>(scenes.size()) && i < 9; ++i)

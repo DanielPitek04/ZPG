@@ -18,4 +18,5 @@ public:
     DynamicTranslate(const glm::vec3& centerPos, float maxRadius = 2.0f);
 
     glm::mat4 getMatrix() const override;
+    void setFlyHeight(float h);
 };

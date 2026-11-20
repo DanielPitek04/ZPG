@@ -1,6 +1,7 @@
 #include "LightFactory.h"
 #include "DynamicTranslate.h"
 #include "Scale.h"
+#include "Translate.h"
 #include "CompositeTransformation.h"
 #include "DrawableObject.h"
 #include <cstdlib>
@@ -17,7 +18,7 @@ void LightFactory::createMainLight(Light* light, ShaderProgram* spAmbient, Shade
     light->addObserver(spBlinn);
 }
 
-void LightFactory::createFireflies(Scene* scene, Model* mSphere, ShaderProgram* spAmbient, int count)
+void LightFactory::createFireflies(Scene* scene, Model* mFirefly, ShaderProgram* spFirefly, int count, Texture* fireflyTex)
 {
     for (int i = 0; i < count; i++)
     {
@@ -28,14 +29,37 @@ void LightFactory::createFireflies(Scene* scene, Model* mSphere, ShaderProgram* 
 
         CompositeTransformation* tFirefly = new CompositeTransformation();
         tFirefly->addTransformation(new DynamicTranslate(startPos, 0.45f));
-        tFirefly->addTransformation(new Scale(0.015f));
-        DrawableObject* fireflyObj = new DrawableObject(mSphere, spAmbient, tFirefly, glm::vec3(1.0f, 1.0f, 0.3f));
+        tFirefly->addTransformation(new Scale(0.65f)); 
+        DrawableObject* fireflyObj = new DrawableObject(mFirefly, spFirefly, tFirefly, glm::vec3(1.0f, 1.0f, 0.3f));
         fireflyObj->getMaterial().ambientStrength = 1.0f;
+        fireflyObj->setTexture(fireflyTex);
         scene->addObject(fireflyObj);
 
         Light* fireflyLight = new Light(LightType::POINT, startPos, glm::vec3(1.0f, 0.9f, 0.35f), glm::vec3(1.0f, 0.7f, 1.8f));
         scene->addLight(fireflyLight);
         scene->attachLightToObject(fireflyObj, fireflyLight);
+    }
+}
+
+void LightFactory::createCrystalLights(Scene* scene, Model* mCrystal, ShaderProgram* spCrystal, int count, Texture* crystalTex)
+{
+    for (int i = 0; i < count; i++)
+    {
+        float x = -4.5f + static_cast<float>(rand()) / RAND_MAX * 9.0f;
+        float y = -0.45f;
+        float z = -4.5f + static_cast<float>(rand()) / RAND_MAX * 9.0f;
+        glm::vec3 pos(x, y, z);
+
+        CompositeTransformation* tCrystal = new CompositeTransformation();
+        tCrystal->addTransformation(new Translate(pos.x, pos.y, pos.z));
+        tCrystal->addTransformation(new Scale(0.18f));
+        DrawableObject* crystalObj = new DrawableObject(mCrystal, spCrystal, tCrystal, glm::vec3(0.15f, 1.0f, 0.35f));
+        crystalObj->getMaterial().ambientStrength = 1.0f;
+        crystalObj->setTexture(crystalTex);
+        scene->addObject(crystalObj);
+
+        Light* crystalLight = new Light(LightType::POINT, pos + glm::vec3(0.0f, 0.15f, 0.0f), glm::vec3(0.15f, 1.0f, 0.35f), glm::vec3(1.0f, 0.35f, 0.9f));
+        scene->addLight(crystalLight);
     }
 }
 

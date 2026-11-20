@@ -42,4 +42,10 @@ void ModelFactory::createModels(ResourceManager& rm)
     rm.addModel(new Model("Models/lightbulb/chandelier.obj"));
     rm.addModel(new Model("Models/school_table/table.obj"));
     rm.addModel(new Model("Models/teren/teren.obj"));
+	rm.addModel(new Model("Models/firefly/firefly.obj"));
+	rm.addModel(new Model("Models/old_cabin/old_cabin.obj"));
+    rm.addModel(new Model("Models/monster/monster.obj"));
+	rm.addModel(new Model("Models/mushromms/mushromms.obj"));
+	rm.addModel(new Model("Models/stone/stone.obj"));
+	rm.addModel(new Model("Models/crystal/crystal.obj"));
 }

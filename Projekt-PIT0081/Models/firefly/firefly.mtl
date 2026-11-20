@@ -1,0 +1,22 @@
+# Blender 5.2.2 LTS MTL File: 'Untitled.blend'
+# www.blender.org
+
+newmtl M_Firefly
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd C:/Users/PC1/Desktop/VSB/3. ročník/Zimny semester 2026-27/ZPG/Projekt/Projekt-PIT0081/Projekt-PIT0081/Models/Whiteboard/textures/Image_0.png
+map_Ke C:/Users/PC1/Desktop/VSB/3. ročník/Zimny semester 2026-27/ZPG/Projekt/Projekt-PIT0081/Projekt-PIT0081/Models/Whiteboard/textures/Image_2.png
+
+newmtl M_Firefly_Wing
+Ns 624.862061
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd C:/Users/PC1/Desktop/VSB/3. ročník/Zimny semester 2026-27/ZPG/Projekt/Projekt-PIT0081/Projekt-PIT0081/Models/Whiteboard/textures/Image_3.png
+map_d C:/Users/PC1/Desktop/VSB/3. ročník/Zimny semester 2026-27/ZPG/Projekt/Projekt-PIT0081/Projekt-PIT0081/Models/Whiteboard/textures/Image_3.png
