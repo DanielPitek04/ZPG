@@ -7,6 +7,7 @@
 #include "Rotate.h"
 #include "DynamicRotate.h"
 #include "DynamicTranslate.h"
+#include "DynamicBezier.h"
 #include "Scale.h"
 #include "DrawableObject.h"
 #include "Material.h"
@@ -493,15 +494,6 @@ Scene* SceneFactory::createScene9(ResourceManager& rm, ShaderFactory& shaderFact
         scene9->addObject(bushTerenObj);
     }
 
-    CompositeTransformation* tShrekForest = new CompositeTransformation();
-    tShrekForest->addTransformation(new Translate(-2.0f, -1.0f, -2.0f));
-    tShrekForest->addTransformation(new Rotate(glm::radians(45.0f), 0.0f, 1.0f, 0.0f));
-    tShrekForest->addTransformation(new Scale(0.25f));
-    DrawableObject* shrekForestObj = new DrawableObject(rm.getModel(15), shaderFactory.getTexAmbient(), tShrekForest);
-    shrekForestObj->getMaterial().ambientStrength = 0.8f;
-    shrekForestObj->setTexture(sceneTextures[0]);
-    scene9->addObject(shrekForestObj);
-
     CompositeTransformation* tFionaForest = new CompositeTransformation();
     tFionaForest->addTransformation(new Translate(2.0f, -1.0f, -2.0f));
     tFionaForest->addTransformation(new Rotate(glm::radians(-45.0f), 0.0f, 1.0f, 0.0f));
@@ -515,6 +507,24 @@ Scene* SceneFactory::createScene9(ResourceManager& rm, ShaderFactory& shaderFact
     DrawableObject* skyboxObj = new DrawableObject(rm.getModel(18), shaderFactory.getSkybox(), tSkybox);
     skyboxObj->setTexture(sceneTextures[5]);
     scene9->setSkybox(skyboxObj);
+
+    std::vector<glm::vec3> bezierPoints = {
+        glm::vec3(-4.5f, -1.0f, -2.0f),
+        glm::vec3(-3.0f, -1.0f,  2.0f),
+        glm::vec3(-1.5f, -1.0f,  2.0f),
+        glm::vec3(0.0f, -1.0f, -2.0f),
+        glm::vec3(1.5f, -1.0f, -6.0f),
+        glm::vec3(3.0f, -1.0f, -6.0f),
+        glm::vec3(4.5f, -1.0f, -2.0f)
+    };
+
+    CompositeTransformation* tShrekBezier = new CompositeTransformation();
+    tShrekBezier->addTransformation(new DynamicBezier(bezierPoints, 0.35f));
+    tShrekBezier->addTransformation(new Scale(0.25f));
+    DrawableObject* shrekBezierObj = new DrawableObject(rm.getModel(15), shaderFactory.getTexAmbient(), tShrekBezier);
+    shrekBezierObj->getMaterial().ambientStrength = 0.8f;
+    shrekBezierObj->setTexture(sceneTextures[0]);
+    scene9->addObject(shrekBezierObj);
 
     scene9->addObject(new DrawableObject(rm.getModel(0), shaderFactory.getUI(), tLoginHUD));
 
