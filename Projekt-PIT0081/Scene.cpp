@@ -26,6 +26,7 @@ Scene::~Scene()
     }
     lights.clear();
     attachedLights.clear();
+    bezierPoints.clear();
 
     delete skybox;
     skybox = nullptr;
@@ -101,6 +102,27 @@ void Scene::attachLightToObject(DrawableObject* obj, Light* light)
 const std::vector<Light*>& Scene::getLights() const
 {
     return lights;
+}
+
+void Scene::addBezierPoint(int objectId, BezierControlPoint* cp)
+{
+    if (cp != nullptr)
+    {
+        bezierPoints.push_back({ objectId, cp });
+    }
+}
+
+void Scene::moveBezierPoint(int objectId, const glm::vec3& newPos)
+{
+    for (size_t i = 0; i < bezierPoints.size(); ++i)
+    {
+        if (bezierPoints[i].first == objectId)
+        {
+            bezierPoints[i].second->moveTo(newPos);
+            printf("[BEZIER] Moved point to [%.2f, %.2f, %.2f]\n", newPos.x, newPos.y, newPos.z);
+            return;
+        }
+    }
 }
 
 int Scene::allocateId() const

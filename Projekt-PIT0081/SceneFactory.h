@@ -22,7 +22,7 @@ private:
     static Scene* createScene4(ResourceManager& rm, ShaderFactory& shaderFactory, Camera* camera, const std::vector<Texture*>& sceneTextures, CompositeTransformation* tLoginHUD);
     static Scene* createScene5(ResourceManager& rm, ShaderFactory& shaderFactory, CompositeTransformation* tLoginHUD);
     static Scene* createScene6(ResourceManager& rm, ShaderFactory& shaderFactory, CompositeTransformation* tLoginHUD);
-    static Scene* createScene7(ResourceManager& rm, ShaderFactory& shaderFactory, CompositeTransformation* tLoginHUD);
+    static Scene* createScene7(ResourceManager& rm, ShaderFactory& shaderFactory, const std::vector<Texture*>& sceneTextures, CompositeTransformation* tLoginHUD);
     static Scene* createScene8(ResourceManager& rm, ShaderFactory& shaderFactory, const std::vector<Texture*>& sceneTextures, CompositeTransformation* tLoginHUD);
     static Scene* createScene9(ResourceManager& rm, ShaderFactory& shaderFactory, const std::vector<Texture*>& sceneTextures, CompositeTransformation* tLoginHUD);
 };

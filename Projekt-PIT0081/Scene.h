@@ -6,15 +6,16 @@
 #include <glm/glm.hpp>
 #include "DrawableObject.h"
 #include "Light.h"
+#include "BezierControlPoint.h"
 
 #define MAX_LIGHTS 10
 
 struct GPULightData
 {
-    glm::vec4 position;  
-    glm::vec4 direction; 
-    glm::vec4 color;      
-    glm::vec4 attenuation; 
+    glm::vec4 position;
+    glm::vec4 direction;
+    glm::vec4 color;
+    glm::vec4 attenuation;
 };
 
 class Scene
@@ -23,6 +24,7 @@ private:
     std::vector<DrawableObject*> objects;
     std::vector<Light*> lights;
     std::vector<std::pair<DrawableObject*, Light*>> attachedLights;
+    std::vector<std::pair<int, BezierControlPoint*>> bezierPoints;
     DrawableObject* skybox = nullptr;
 
     GLuint lightUBO = 0;
@@ -43,6 +45,9 @@ public:
     void addLight(Light* light);
     void attachLightToObject(DrawableObject* obj, Light* light);
     const std::vector<Light*>& getLights() const;
+
+    void addBezierPoint(int objectId, BezierControlPoint* cp);
+    void moveBezierPoint(int objectId, const glm::vec3& newPos);
 
     std::vector<DrawableObject*>& getObjects();
 

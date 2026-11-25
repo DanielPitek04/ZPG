@@ -57,7 +57,7 @@ glm::mat4 DynamicBezier::getMatrix() const
 
     float cycle = std::fmod(time, 2.0f * maxT);
     float totalT = 0.0f;
-    float dir = 1.0f; 
+    float dir = 1.0f;
     if (cycle <= maxT)
     {
         totalT = cycle;
@@ -88,4 +88,26 @@ glm::mat4 DynamicBezier::getMatrix() const
     }
 
     return model;
+}
+
+void DynamicBezier::setPoint(int index, const glm::vec3& newPos)
+{
+    if (index >= 0 && index < static_cast<int>(points.size()))
+    {
+        points[index] = newPos;
+    }
+}
+
+glm::vec3 DynamicBezier::getPoint(int index) const
+{
+    if (index >= 0 && index < static_cast<int>(points.size()))
+    {
+        return points[index];
+    }
+    return glm::vec3(0.0f);
+}
+
+int DynamicBezier::getPointCount() const
+{
+    return static_cast<int>(points.size());
 }

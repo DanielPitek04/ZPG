@@ -1,5 +1,7 @@
-1. Splnené – Rozšíril som triedu Light o LightType a upravil fragment shader phong_multi.frag tak, aby podporoval viac svetiel naraz cez UBO (LightBuffer na slote 0). Pridal som bodové svetlo s útlmom vzdialenosti (PIT0081_1a.png), smerové svetlo bez útlmu (PIT0081_1b.png) a reflektor ohraničený uhlami cutOff a outerCutOff (PIT0081_1c.png).
+1. Splnené - 
 
-2. Splnené – Pridal som reflektor (baterku) napojený na kameru cez Observer (Light::attachToCamera), ktorý sa zapína a vypína klávesom F. Otestoval som ostrý okraj svetelného kužeľa (PIT0081_2a.png) aj mäkké zoslabenie okrajov medzi cutOff a outerCutOff cez clamp((dotLF - alpha) / (beta - alpha), 0.0, 1.0) (PIT0081_2b.png).
+2. Splnené - 
 
-Splnené – V SceneFactory::createScene4 som spravil nočný les s terénom, stromami, kríkmi, muchotrávkami, kameňmi, chatkou, stĺpmi s hodinami, UFO, príšerami (DynamicTranslate, DynamicRotate) a 3 zelenými kryštálmi cez LightFactory::createCrystalLights (PIT0081_3a.png). Svetlá (svetlušky, baterka, zelené point svetlá pri kryštáloch) idú cez UBO v Scene::updateLightsUBO() do multi-light shaderov (PIT0081_3b.png) a pri zapnutej baterke (F) sa cez G/H/J mení ostrosť okraja kužeľa cez setSpotAngles(). Materiály (ambientStrength, specularStrength), textúry a mierky som doladil tak, aby to dávalo zmysel a nebolo rozbité (PIT0081_3c.png).
+3. Splnené -
+
+4. Splnené -

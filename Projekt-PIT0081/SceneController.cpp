@@ -227,6 +227,47 @@ void SceneController::handleSetPathPoint()
     }
 }
 
+// Keyboard B - Move selected Bezier control point
+void SceneController::handleMoveBezierPoint()
+{
+    if (selectedObjectId <= 0)
+    {
+        printf("[BEZIER] Click on a control point sphere first!\n");
+        return;
+    }
+
+    double xpos, ypos;
+    glfwGetCursorPos(window, &xpos, &ypos);
+
+    int winW, winH, fbW, fbH;
+    glfwGetWindowSize(window, &winW, &winH);
+    glfwGetFramebufferSize(window, &fbW, &fbH);
+
+    if (winW <= 0 || winH <= 0 || fbW <= 0 || fbH <= 0) { return; }
+
+    GLint x = static_cast<GLint>(xpos * fbW / winW);
+    GLint y = static_cast<GLint>(ypos * fbH / winH);
+    GLint newy = fbH - y - 1;
+
+    GLfloat depth = 1.0f;
+    glReadPixels(x, newy, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
+
+    if (depth < 1.0f)
+    {
+        glm::vec3 screenX(static_cast<float>(x), static_cast<float>(newy), depth);
+        glm::mat4 view = camera->getViewMatrix();
+        glm::mat4 projection = camera->getProjectionMatrix();
+        glm::vec4 viewPort(0.0f, 0.0f, static_cast<float>(fbW), static_cast<float>(fbH));
+
+        glm::vec3 pos = glm::unProject(screenX, view, projection, viewPort);
+
+        if (currentSceneIndex >= 0 && currentSceneIndex < static_cast<int>(scenes.size()))
+        {
+            scenes[currentSceneIndex]->moveBezierPoint(selectedObjectId, pos);
+        }
+    }
+}
+
 void SceneController::processInput(float deltaTime)
 {
     const float cameraSpeed = 3.0f;
@@ -284,6 +325,20 @@ void SceneController::processInput(float deltaTime)
         i_keyPressed = false;
     }
 
+    // Keyboard B - Move selected Bezier control point
+    if (glfwGetKey(window, GLFW_KEY_B) == GLFW_PRESS)
+    {
+        if (!b_keyPressed)
+        {
+            pendingMoveBezier = true;
+            b_keyPressed = true;
+        }
+    }
+    else
+    {
+        b_keyPressed = false;
+    }
+
     // Keyboard F - Toggle Flashlight (SPOTLIGHT)
     if (glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS)
     {
@@ -319,7 +374,7 @@ void SceneController::processInput(float deltaTime)
                 {
                     if (l->getType() == LightType::SPOTLIGHT && l->isEnabled())
                     {
-                        l->setSpotAngles(12.5f, 12.6f); 
+                        l->setSpotAngles(12.5f, 12.6f);
                     }
                 }
             }
@@ -341,7 +396,7 @@ void SceneController::processInput(float deltaTime)
                 {
                     if (l->getType() == LightType::SPOTLIGHT && l->isEnabled())
                     {
-                        l->setSpotAngles(12.5f, 14.8f); 
+                        l->setSpotAngles(12.5f, 14.8f);
                     }
                 }
             }
@@ -363,7 +418,7 @@ void SceneController::processInput(float deltaTime)
                 {
                     if (l->getType() == LightType::SPOTLIGHT && l->isEnabled())
                     {
-                        l->setSpotAngles(12.5f, 17.5f); 
+                        l->setSpotAngles(12.5f, 17.5f);
                     }
                 }
             }
@@ -401,5 +456,11 @@ void SceneController::processPendingClick()
     {
         handlePlanting();
         pendingPlant = false;
+    }
+
+    if (pendingMoveBezier)
+    {
+        handleMoveBezierPoint();
+        pendingMoveBezier = false;
     }
 }

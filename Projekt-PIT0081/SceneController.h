@@ -21,12 +21,14 @@ private:
 
     int pendingClick = -1;
     bool pendingPlant = false;
-    int selectedObjectId = -1; 
+    bool pendingMoveBezier = false;
+    int selectedObjectId = -1;
 
     // Interactive inputs
     bool p_keyPressed = false;
     bool i_keyPressed = false;
     bool o_keyPressed = false;
+    bool b_keyPressed = false;
 
     // Reflector inputs
     bool f_keyPressed = false;
@@ -45,6 +47,7 @@ private:
     void clearSelection();
     void handlePlanting();
     void handleSetPathPoint();
+    void handleMoveBezierPoint();
 
 public:
     SceneController(GLFWwindow* window, Camera* camera, std::vector<Scene*>& scenes, int& currentSceneIndex);

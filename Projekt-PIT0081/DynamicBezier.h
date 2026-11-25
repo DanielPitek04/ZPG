@@ -17,4 +17,8 @@ public:
     DynamicBezier(const std::vector<glm::vec3>& points, float speed = 0.4f);
     glm::vec3 getBezierPoint(int segIndex, float t) const;
     glm::mat4 getMatrix() const override;
+
+    void setPoint(int index, const glm::vec3& newPos);
+    glm::vec3 getPoint(int index) const;
+    int getPointCount() const;
 };

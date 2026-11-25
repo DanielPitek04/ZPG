@@ -60,6 +60,7 @@ Model::Model(const std::string& filePath)
     this->ibo = data.ibo;
     this->vertexCount = data.vertexCount;
     this->indexCount = data.indexCount;
+    this->useIndices = (data.indexCount > 0);
 }
 
 Model::~Model()
