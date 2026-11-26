@@ -48,4 +48,6 @@ void ModelFactory::createModels(ResourceManager& rm)
 	rm.addModel(new Model("Models/mushromms/mushromms.obj"));
 	rm.addModel(new Model("Models/stone/stone.obj"));
 	rm.addModel(new Model("Models/crystal/crystal.obj"));
+	rm.addModel(new Model("Models/wall/zed.obj"));
+	rm.addModel(new Model("Models/car/car.obj"));
 }

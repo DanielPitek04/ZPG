@@ -40,7 +40,9 @@ std::vector<Texture*> TextureFactory::createTextures(ResourceManager& rm)
 		new Texture("Texture/monster.jpg"),
         new Texture("Texture/mushroom.jpg"),
         new Texture("Texture/stone.jpg"),
-		new Texture("Texture/crystal.jpg")
+		new Texture("Texture/crystal.jpg"),
+		new Texture("Texture/wall.png"),
+        new Texture("Texture/car.png")
     };
 
     for (Texture* tex : textures)

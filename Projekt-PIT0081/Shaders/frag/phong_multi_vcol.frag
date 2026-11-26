@@ -75,7 +75,7 @@ vec3 calcLight(LightData light, vec3 normal, vec3 viewDir, vec3 baseColor)
     if (dotLN > 0.0)
     {
         vec3 reflectDir = reflect(-lightDir, normal);
-        spec = pow(max(dot(viewDir, reflectDir), 0.0), shininess);
+        spec = pow(max(dot(viewDir, reflectDir), 0.0), max(shininess, 1.0));
     }
 
     vec3 specular = specularStrength * spec * light.color.rgb;
@@ -91,15 +91,7 @@ void main()
         return;
     }
 
-    vec3 baseColor;
-    if (useVertexColor == 1)
-    {
-        baseColor = vertexColor;
-    }
-    else
-    {
-        baseColor = objectColor;
-    }
+    vec3 baseColor = vertexColor;
 
     vec3 norm = normalize(worldNormal);
     vec3 viewDir = normalize(cameraPosition - worldPosition);

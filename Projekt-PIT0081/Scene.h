@@ -4,6 +4,9 @@
 #include <utility>
 #include <glad/gl.h>
 #include <glm/glm.hpp>
+#include "Model.h"
+#include "ShaderProgram.h"
+#include "Texture.h"
 #include "DrawableObject.h"
 #include "Light.h"
 #include "BezierControlPoint.h"
@@ -18,10 +21,26 @@ struct GPULightData
     glm::vec4 attenuation;
 };
 
+struct InstancedObject
+{
+    Model* model = nullptr;
+    ShaderProgram* shader = nullptr;
+    std::vector<glm::mat4> matrices;
+    GLuint instanceVBO = 0;          
+    GLsizei instanceCount = 0;
+    Texture* texture = nullptr;
+    glm::vec3 color = glm::vec3(1.0f);
+    bool hasCustomColor = false;
+    float ambientStrength = 0.1f;
+    float specularStrength = 0.0f;
+    float shininess = 32.0f;
+};
+
 class Scene
 {
 private:
     std::vector<DrawableObject*> objects;
+    std::vector<InstancedObject> instancedObjects;
     std::vector<Light*> lights;
     std::vector<std::pair<DrawableObject*, Light*>> attachedLights;
     std::vector<std::pair<int, BezierControlPoint*>> bezierPoints;
@@ -38,6 +57,17 @@ public:
     ~Scene();
 
     void addObject(DrawableObject* obj);
+    void addInstancedObject(
+        Model* model,
+        ShaderProgram* shader,
+        const std::vector<glm::mat4>& matrices,
+        Texture* texture = nullptr,
+        glm::vec3 color = glm::vec3(1.0f),
+        bool hasCustomColor = false,
+        float ambientStrength = 0.1f,
+        float specularStrength = 0.0f,
+        float shininess = 32.0f
+    );
     void removeObject(int index);
     void removeObjectByID(int id);
     int findIndexByID(int id) const;

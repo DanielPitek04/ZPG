@@ -17,6 +17,11 @@ DynamicBezier::DynamicBezier(const std::vector<glm::vec3>& points, float speed)
 glm::vec3 DynamicBezier::getBezierPoint(int segIndex, float t) const
 {
     int i = segIndex * 3;
+    if (i < 0 || i + 3 >= static_cast<int>(points.size()))
+    {
+        return glm::vec3(0.0f);
+    }
+
     glm::mat4x3 B(
         points[i],
         points[i + 1],
@@ -32,6 +37,11 @@ glm::vec3 DynamicBezier::getBezierPoint(int segIndex, float t) const
 glm::vec3 DynamicBezier::getBezierTangent(int segIndex, float t) const
 {
     int i = segIndex * 3;
+    if (i < 0 || i + 3 >= static_cast<int>(points.size()))
+    {
+        return glm::vec3(0.0f);
+    }
+
     glm::mat4x3 B(
         points[i],
         points[i + 1],
@@ -46,14 +56,14 @@ glm::vec3 DynamicBezier::getBezierTangent(int segIndex, float t) const
 
 glm::mat4 DynamicBezier::getMatrix() const
 {
-    int segments = (int)((points.size() - 1) / 3);
+    int segments = static_cast<int>((points.size() - 1) / 3);
     if (segments <= 0)
     {
         return glm::mat4(1.0f);
     }
 
-    float maxT = (float)segments;
-    float time = (float)glfwGetTime() * speed;
+    float maxT = static_cast<float>(segments);
+    float time = static_cast<float>(glfwGetTime()) * speed;
 
     float cycle = std::fmod(time, 2.0f * maxT);
     float totalT = 0.0f;
@@ -69,22 +79,26 @@ glm::mat4 DynamicBezier::getMatrix() const
         dir = -1.0f;
     }
 
-    int segIndex = (int)totalT;
+    int segIndex = static_cast<int>(totalT);
     if (segIndex >= segments)
     {
         segIndex = segments - 1;
     }
 
-    float t = totalT - (float)segIndex;
+    float t = totalT - static_cast<float>(segIndex);
     glm::vec3 p = getBezierPoint(segIndex, t);
     glm::vec3 tangent = getBezierTangent(segIndex, t) * dir;
 
     glm::mat4 model = glm::translate(glm::mat4(1.0f), p);
 
-    if (glm::length(glm::vec2(tangent.x, tangent.z)) > 0.0001f)
+    if (glm::length(tangent) > 0.0001f)
     {
-        float angle = std::atan2(tangent.x, tangent.z);
-        model = glm::rotate(model, angle, glm::vec3(0.0f, 1.0f, 0.0f));
+        float xzLen = sqrt(tangent.x * tangent.x + tangent.z * tangent.z);
+        float yaw = atan2(tangent.x, tangent.z);
+        float pitch = -atan2(tangent.y, xzLen);
+
+        model = glm::rotate(model, yaw, glm::vec3(0.0f, 1.0f, 0.0f));
+        model = glm::rotate(model, pitch, glm::vec3(1.0f, 0.0f, 0.0f));
     }
 
     return model;

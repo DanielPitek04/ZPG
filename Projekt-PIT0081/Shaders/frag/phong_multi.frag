@@ -14,17 +14,18 @@ layout (std140) uniform LightBuffer
     LightData lights[MAX_LIGHTS];
 };
 
-uniform sampler2D textureUnitID;
 uniform int   numberOfLights;
+uniform int   useVertexColor;
+uniform vec3  objectColor;
 uniform vec3  cameraPosition;
 uniform float shininess;
 uniform float specularStrength;
 uniform float ambientStrength;
 uniform int   u_isHighlighted;
 
-in vec2 uv;
 in vec3 worldPosition;
 in vec3 worldNormal;
+in vec3 vertexColor;
 
 out vec4 fragColor;
 
@@ -59,12 +60,12 @@ vec3 calcLight(LightData light, vec3 normal, vec3 viewDir, vec3 baseColor)
         att = calcAttenuation(dist, light.attenuation.xyz);
 
         if (type == 2) 
-        {
-            float dotLF = dot(normalize(light.direction.xyz), -lightDir);
-            float alpha = light.attenuation.w; 
-            float beta = light.color.w;        
-            spotIntensity = clamp((dotLF - alpha) / (beta - alpha), 0.0, 1.0);
-        }
+	{
+    	    float dotLF = dot(normalize(light.direction.xyz), -lightDir);
+    	    float alpha = light.attenuation.w; 
+    	    float beta = light.color.w;        
+    	    spotIntensity = clamp((dotLF - alpha) / (beta - alpha), 0.0, 1.0);
+	}
     }
 
     float dotLN = max(dot(normal, lightDir), 0.0);
@@ -74,7 +75,7 @@ vec3 calcLight(LightData light, vec3 normal, vec3 viewDir, vec3 baseColor)
     if (dotLN > 0.0)
     {
         vec3 reflectDir = reflect(-lightDir, normal);
-        spec = pow(max(dot(viewDir, reflectDir), 0.0), shininess);
+        spec = pow(max(dot(viewDir, reflectDir), 0.0), max(shininess, 1.0));
     }
 
     vec3 specular = specularStrength * spec * light.color.rgb;
@@ -84,15 +85,22 @@ vec3 calcLight(LightData light, vec3 normal, vec3 viewDir, vec3 baseColor)
 
 void main() 
 {
-    vec4 tex = texture(textureUnitID, uv);
-
     if (u_isHighlighted == 1) 
     {
-        fragColor = vec4(1.0, 0.0, 0.0, tex.a);
+        fragColor = vec4(1.0, 0.0, 0.0, 1.0);
         return;
     }
 
-    vec3 baseColor = tex.rgb;
+    vec3 baseColor;
+    if (useVertexColor == 1)
+    {
+        baseColor = vertexColor;
+    }
+    else
+    {
+        baseColor = objectColor;
+    }
+
     vec3 norm = normalize(worldNormal);
     vec3 viewDir = normalize(cameraPosition - worldPosition);
 
@@ -103,5 +111,5 @@ void main()
         result += calcLight(lights[i], norm, viewDir, baseColor);
     }
 
-    fragColor = vec4(result, tex.a);
+    fragColor = vec4(result, 1.0);
 }

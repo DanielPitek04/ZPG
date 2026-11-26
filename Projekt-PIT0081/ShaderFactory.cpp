@@ -2,27 +2,30 @@
 
 void ShaderFactory::createShaders(ShaderManager& sm, Camera* camera)
 {
-    ambient = sm.createProgram("shaders/shader.vert", "shaders/ambient.frag", camera);
-    lambert = sm.createProgram("shaders/shader.vert", "shaders/lambert.frag", camera);
-    phong = sm.createProgram("shaders/shader.vert", "shaders/phong.frag", camera);
-    blinn = sm.createProgram("shaders/shader.vert", "shaders/blinn.frag", camera);
+    ambient = sm.createProgram("shaders/vert/shader.vert", "shaders/frag/ambient.frag", camera);
+    lambert = sm.createProgram("shaders/vert/shader.vert", "shaders/frag/lambert.frag", camera);
+    phong = sm.createProgram("shaders/vert/shader.vert", "shaders/frag/phong.frag", camera);
+    blinn = sm.createProgram("shaders/vert/shader.vert", "shaders/frag/blinn.frag", camera);
 
-    texAmbient = sm.createProgram("shaders/texture.vert", "shaders/texture_ambient.frag", camera);
-    texLambert = sm.createProgram("shaders/texture.vert", "shaders/texture_lambert.frag", camera);
-    texPhong = sm.createProgram("shaders/texture.vert", "shaders/texture_phong.frag", camera);
-    texBlinn = sm.createProgram("shaders/texture.vert", "shaders/texture_blinn.frag", camera);
+    texAmbient = sm.createProgram("shaders/vert/texture.vert", "shaders/frag/texture_ambient.frag", camera);
+    texLambert = sm.createProgram("shaders/vert/texture.vert", "shaders/frag/texture_lambert.frag", camera);
+    texPhong = sm.createProgram("shaders/vert/texture.vert", "shaders/frag/texture_phong.frag", camera);
+    texBlinn = sm.createProgram("shaders/vert/texture.vert", "shaders/frag/texture_blinn.frag", camera);
 
-    phongMulti = sm.createProgram("shaders/shader.vert", "shaders/phong_multi.frag", camera);
-    phongMultiTree = sm.createProgram("shaders/tree_multi.vert", "shaders/phong_multi_vcol.frag", camera);
-    phongMultiClock = sm.createProgram("shaders/clock_multi.vert", "shaders/phong_multi_vcol.frag", camera);
-    texPhongMulti = sm.createProgram("shaders/texture.vert", "shaders/texture_phong_multi.frag", camera);
+    phongMulti = sm.createProgram("shaders/vert/shader.vert", "shaders/frag/phong_multi.frag", camera);
+    phongMultiClock = sm.createProgram("shaders/vert/clock_multi.vert", "shaders/frag/phong_multi_vcol.frag", camera);
+    texPhongMulti = sm.createProgram("shaders/vert/texture.vert", "shaders/frag/texture_phong_multi.frag", camera);
 
-    basic = sm.createProgram("shaders/basic.vert", "shaders/basic.frag", camera);
-    texture = sm.createProgram("shaders/texture.vert", "shaders/texture.frag", camera);
-    tree = sm.createProgram("shaders/tree.vert", "shaders/tree.frag", camera);
-    skybox = sm.createProgram("shaders/skybox.vert", "shaders/skybox.frag", camera);
+    phongMultiInstanced = sm.createProgram("shaders/vert/shader_instanced.vert", "shaders/frag/phong_multi.frag", camera);
+    ambientInstanced = sm.createProgram("shaders/vert/shader_instanced.vert", "shaders/frag/ambient.frag", camera);
+    phongMultiTreeInstanced = sm.createProgram("shaders/vert/tree_multi_instanced.vert", "shaders/frag/phong_multi_vcol.frag", camera);
+    treeInstanced = sm.createProgram("shaders/vert/tree_instanced.vert", "shaders/frag/tree.frag", camera);
+    texPhongMultiInstanced = sm.createProgram("shaders/vert/texture_instanced.vert", "shaders/frag/texture_phong_multi.frag", camera);
 
-    ui = sm.createProgram("shaders/basic.vert", "shaders/basic.frag");
+    basic = sm.createProgram("shaders/vert/basic.vert", "shaders/frag/basic.frag", camera);
+    skybox = sm.createProgram("shaders/vert/skybox.vert", "shaders/frag/skybox.frag", camera);
+
+    ui = sm.createProgram("shaders/vert/basic.vert", "shaders/frag/basic.frag");
     ui->useProgram();
     ui->setUniform("viewMatrix", glm::mat4(1.0f));
     ui->setUniform("projectionMatrix", glm::mat4(1.0f));
@@ -40,12 +43,15 @@ ShaderProgram* ShaderFactory::getTexPhong() const { return texPhong; }
 ShaderProgram* ShaderFactory::getTexBlinn() const { return texBlinn; }
 
 ShaderProgram* ShaderFactory::getPhongMulti() const { return phongMulti; }
-ShaderProgram* ShaderFactory::getPhongMultiTree() const { return phongMultiTree; }
 ShaderProgram* ShaderFactory::getPhongMultiClock() const { return phongMultiClock; }
 ShaderProgram* ShaderFactory::getTexPhongMulti() const { return texPhongMulti; }
 
+ShaderProgram* ShaderFactory::getPhongMultiInstanced() const { return phongMultiInstanced; }
+ShaderProgram* ShaderFactory::getAmbientInstanced() const { return ambientInstanced; }
+ShaderProgram* ShaderFactory::getPhongMultiTreeInstanced() const { return phongMultiTreeInstanced; }
+ShaderProgram* ShaderFactory::getTreeInstanced() const { return treeInstanced; }
+ShaderProgram* ShaderFactory::getTexPhongMultiInstanced() const { return texPhongMultiInstanced; }
+
 ShaderProgram* ShaderFactory::getBasic() const { return basic; }
-ShaderProgram* ShaderFactory::getTexture() const { return texture; }
-ShaderProgram* ShaderFactory::getTree() const { return tree; }
 ShaderProgram* ShaderFactory::getSkybox() const { return skybox; }
 ShaderProgram* ShaderFactory::getUI() const { return ui; }

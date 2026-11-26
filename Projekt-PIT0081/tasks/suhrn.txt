@@ -1,7 +1,7 @@
-1. Splnené - 
+1. Splnené - Kubickú Bézierovu krivku som spravil v triede DynamicBezier pomocou maticového násobenia zo štyroch riadiacich bodov. Riadiace body mám vykreslené ako malé gule a v scéne 9 sa dajú kliknutím myšou cez stencil buffer a unProject vybrať, zvýrazniť na červeno a potiahnutím presunúť na iné miesto (PIT0081_1a a PIT0081_1b).
 
-2. Splnené - 
+2. Splnené - Krivku som rozšíril na viacsegmentovú spline krivku, kde na seba nadväzuje viacero kubických segmentov a podľa času sa vyberá aktuálny segment a parameter t. V scéne 9 takto jazdia dve autá po dvoch trasách medzi stenami (PIT0081_2).
 
-3. Splnené -
+3. Splnené - Smer otáčania objektu riešim cez prvú deriváciu Bézierovej krivky (dotyčnicový vektor), podľa ktorej sa auto natáča do zákruty (PIT0081_3). Pri spájaní segmentov znamená C0 len to, že koncový a začiatočný bod sa dotýkajú (môže tam byť ostrý zlom), G1 znamená, že dotyčnice majú rovnaký smer ale môžu mať inú dĺžku (plynulý smer), a C1 znamená rovnaký smer aj dĺžku dotyčníc v spoji, takže prechod je úplne plynulý.
 
-4. Splnené -
+4. Splnené - Instancing som urobil cez samostatný VBO buffer s transformačnými maticami, ktoré sa viažu na lokácie 3 až 6 s nastaveným divisorom na 1, a všetko sa vykreslí jedným príkazom glDrawElementsInstanced alebo glDrawArraysInstanced. Používam to na les v scénach 4 a 8 aj na steny v scéne 9 (PIT0081_4).

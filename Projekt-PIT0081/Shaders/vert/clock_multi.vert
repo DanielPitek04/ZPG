@@ -34,6 +34,8 @@ mat4 rotateZ(float angle)
 void main()
 {
     vec4 localPos = vec4(position, 1.0);
+    vec3 localNormal = normal;
+    mat4 rot = mat4(1.0);
     float speed = 2.0;
 
     if (isPart(vec3(1.0, 1.0, 1.0)))
@@ -47,26 +49,29 @@ void main()
     else if (isPart(vec3(1.0, 0.0, 0.0)))
     {
         vertexColor = vec3(0.85, 0.0, 0.0);
-        localPos = rotateZ(time * speed) * localPos;
+        rot = rotateZ(time * speed);
     }
     else if (isPart(vec3(0.0, 1.0, 0.0)))
     {
         vertexColor = vec3(0.05);
-        localPos = rotateZ(time * (speed / 60.0)) * localPos;
+        rot = rotateZ(time * (speed / 60.0));
     }
     else if (isPart(vec3(0.0, 0.0, 1.0)))
     {
         vertexColor = vec3(0.05);
-        localPos = rotateZ(time * (speed / 720.0)) * localPos;
+        rot = rotateZ(time * (speed / 720.0));
     }
     else
     {
         vertexColor = vec3(0.60);
     }
 
+    localPos = rot * localPos;
+    localNormal = mat3(rot) * localNormal;
+
     vec4 wPos = modelMatrix * localPos;
-    worldPosition = wPos.xyz;
-    worldNormal = normalize(normalMatrix * normal);
+    worldPosition = wPos.xyz / wPos.w;
+    worldNormal = normalize(normalMatrix * localNormal);
 
     gl_Position = projectionMatrix * viewMatrix * wPos;
 }

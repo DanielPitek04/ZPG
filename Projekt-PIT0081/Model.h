@@ -1,8 +1,10 @@
 #pragma once
 
 #include <glad/gl.h>
+#include <glm/glm.hpp>
 #include <cstddef>
 #include <string>
+#include <vector>
 
 class Model
 {
@@ -16,6 +18,7 @@ private:
     int floatsPerVertex = 0;
     bool textured = false;
     bool useIndices = false;
+
 public:
     Model(const float* vertices, size_t size, int floatsPerVertex, bool normalFirst = false);
     Model(const std::string& filePath);
@@ -23,5 +26,9 @@ public:
     ~Model();
 
     void draw() const;
+
+    static GLuint createInstanceBuffer(const std::vector<glm::mat4>& matrices);
+    void drawInstanced(GLuint instanceVBO, GLsizei instanceCount) const;
+
     bool hasColor() const;
 };

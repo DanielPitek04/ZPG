@@ -4,7 +4,7 @@
 #include "Scale.h"
 #include "ParametricMove.h"
 #include "CompositeTransformation.h"
-#include "ShaderProgram.h"
+#include <GLFW/glfw3.h>
 #include <cstdio>
 
 Scene::Scene()
@@ -14,28 +14,37 @@ Scene::Scene()
 
 Scene::~Scene()
 {
-    for (auto obj : objects)
+    for (DrawableObject* obj : objects)
     {
         delete obj;
     }
     objects.clear();
 
-    for (auto light : lights)
+    for (auto& inst : instancedObjects)
     {
-        delete light;
+        if (inst.instanceVBO != 0)
+        {
+            glDeleteBuffers(1, &inst.instanceVBO);
+            inst.instanceVBO = 0;
+        }
     }
-    lights.clear();
-    attachedLights.clear();
-    bezierPoints.clear();
+    instancedObjects.clear();
 
-    delete skybox;
-    skybox = nullptr;
+    if (skybox != nullptr)
+    {
+        delete skybox;
+        skybox = nullptr;
+    }
 
     if (lightUBO != 0)
     {
         glDeleteBuffers(1, &lightUBO);
         lightUBO = 0;
     }
+
+    bezierPoints.clear();
+    attachedLights.clear();
+    lights.clear();
 }
 
 void Scene::initLightUBO()
@@ -159,6 +168,38 @@ void Scene::addObject(DrawableObject* obj)
         obj->setID(allocateId());
         objects.push_back(obj);
     }
+}
+
+void Scene::addInstancedObject(
+    Model* model,
+    ShaderProgram* shader,
+    const std::vector<glm::mat4>& matrices,
+    Texture* texture,
+    glm::vec3 color,
+    bool hasCustomColor,
+    float ambientStrength,
+    float specularStrength,
+    float shininess
+)
+{
+    if (model == nullptr || shader == nullptr || matrices.empty())
+    {
+        return;
+    }
+
+    InstancedObject inst;
+    inst.model = model;
+    inst.shader = shader;
+    inst.matrices = matrices;
+    inst.instanceCount = static_cast<GLsizei>(matrices.size());
+    inst.instanceVBO = Model::createInstanceBuffer(matrices); 
+    inst.texture = texture;
+    inst.color = color;
+    inst.hasCustomColor = hasCustomColor;
+    inst.ambientStrength = ambientStrength;
+    inst.specularStrength = specularStrength;
+    inst.shininess = shininess;
+    instancedObjects.push_back(inst);
 }
 
 void Scene::removeObject(int index)
@@ -328,4 +369,40 @@ void Scene::draw() const
     }
 
     glDisable(GL_STENCIL_TEST);
+
+    const float timeNow = static_cast<float>(glfwGetTime());
+
+    for (size_t i = 0; i < instancedObjects.size(); ++i)
+    {
+        const InstancedObject& inst = instancedObjects[i];
+        if (inst.shader == nullptr || inst.model == nullptr || inst.instanceVBO == 0 || inst.instanceCount <= 0)
+        {
+            continue;
+        }
+
+        inst.shader->useProgram();
+        inst.shader->setUniform("numberOfLights", activeLights);
+        inst.shader->setUniform("u_isHighlighted", 0);
+        inst.shader->setUniform("objectColor", inst.hasCustomColor ? inst.color : glm::vec3(1.0f));
+        inst.shader->setUniform("shininess", inst.shininess);
+        inst.shader->setUniform("specularStrength", inst.specularStrength);
+        inst.shader->setUniform("ambientStrength", inst.ambientStrength);
+        inst.shader->setUniform("useVertexColor", inst.model->hasColor() ? 1 : 0);
+        inst.shader->setUniform("time", timeNow);
+
+        if (inst.texture != nullptr)
+        {
+            inst.texture->bind(0);
+            inst.shader->setUniform("textureUnitID", 0);
+        }
+
+        inst.model->drawInstanced(inst.instanceVBO, inst.instanceCount);
+
+        if (inst.texture != nullptr)
+        {
+            inst.texture->unbind();
+        }
+
+        inst.shader->unuseProgram();
+    }
 }

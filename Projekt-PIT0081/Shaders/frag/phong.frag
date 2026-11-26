@@ -6,9 +6,12 @@ in vec3 vertexColor;
 
 uniform int   useVertexColor;
 uniform vec3  objectColor;
-uniform vec3  attenuationCoeffs;
 uniform vec3  lightPosition;
-uniform vec3  lightColor;
+uniform vec3  lightColor = vec3(1.0);
+uniform vec3  cameraPosition;
+uniform vec3  attenuationCoeffs;
+uniform float shininess;
+uniform float specularStrength;
 uniform float ambientStrength;
 uniform int   u_isHighlighted;
 
@@ -34,15 +37,25 @@ void main()
 
     vec3 normalVector = normalize(worldNormal);
     vec3 lightVector  = normalize(lightPosition - worldPosition);
+    vec3 viewVector   = normalize(cameraPosition - worldPosition);
 
-    float diffuseFactor = max(dot(normalVector, lightVector), 0.0);
+    float dotLN = max(dot(normalVector, lightVector), 0.0);
+
+    vec3 ambient = ambientStrength * lightColor * baseColor;
+    vec3 diffuse = dotLN * lightColor * baseColor;
+
+    float spec = 0.0;
+
+    if (dotLN > 0.0)
+    {
+        vec3 reflectVector = reflect(-lightVector, normalVector);
+        spec = pow(max(dot(viewVector, reflectVector), 0.0), max(shininess, 1.0));
+    }
+
+    vec3 specular = specularStrength * spec * lightColor;
 
     float dist = length(lightPosition - worldPosition);
     float att = attenuation(dist, attenuationCoeffs);
-
-    vec3 ambient = ambientStrength * lightColor * baseColor;
-    vec3 diffuse = diffuseFactor * lightColor * baseColor;
-
 
     if (u_isHighlighted == 1)
     {
@@ -50,6 +63,6 @@ void main()
     }
     else
     {
-        fragColor = vec4(ambient + diffuse * att, 1.0);
+        fragColor = vec4(ambient + (diffuse + specular) * att, 1.0);
     }
 }

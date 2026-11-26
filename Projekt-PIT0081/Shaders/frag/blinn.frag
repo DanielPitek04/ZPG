@@ -6,14 +6,14 @@ in vec3 vertexColor;
 
 uniform int   useVertexColor;
 uniform vec3  objectColor;
-uniform vec3  lightPosition;
-uniform vec3  lightColor;
 uniform vec3  cameraPosition;
 uniform vec3  attenuationCoeffs;
+uniform vec3  lightPosition;
+uniform vec3  lightColor = vec3(1.0);
 uniform float shininess;
 uniform float specularStrength;
 uniform float ambientStrength;
-uniform int   u_isHighlighted;
+uniform int u_isHighlighted;
 
 out vec4 fragColor;
 
@@ -48,8 +48,8 @@ void main()
 
     if (dotLN > 0.0)
     {
-        vec3 reflectVector = reflect(-lightVector, normalVector);
-        spec = pow(max(dot(viewVector, reflectVector), 0.0), shininess);
+        vec3 halfwayVector = normalize(lightVector + viewVector);
+        spec = pow(max(dot(normalVector, halfwayVector), 0.0), max(shininess, 1.0));
     }
 
     vec3 specular = specularStrength * spec * lightColor;

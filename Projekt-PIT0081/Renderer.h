@@ -18,5 +18,6 @@ private:
 
 public:
     Renderer(GLFWwindow* window, std::vector<Scene*>& scenes, Camera* camera);
+
     void run();
 };

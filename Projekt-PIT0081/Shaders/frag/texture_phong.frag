@@ -6,7 +6,7 @@ in vec3 worldNormal;
 
 uniform sampler2D textureUnitID;
 uniform vec3  lightPosition;
-uniform vec3  lightColor;
+uniform vec3  lightColor = vec3(1.0);
 uniform vec3  cameraPosition;
 uniform vec3  attenuationCoeffs;
 uniform float shininess;
@@ -41,7 +41,7 @@ void main()
     if (dotLN > 0.0)
     {
         vec3 reflectVector = reflect(-lightVector, normalVector);
-        spec = pow(max(dot(viewVector, reflectVector), 0.0), shininess);
+        spec = pow(max(dot(viewVector, reflectVector), 0.0), max(shininess, 1.0));
     }
     vec3 specular = specularStrength * spec * lightColor;
 

@@ -4,7 +4,7 @@ in vec3 vertexColor;
 
 uniform int   useVertexColor;
 uniform vec3  objectColor;
-uniform vec3  lightColor; 
+uniform vec3  lightColor = vec3(1.0); 
 uniform float ambientStrength;
 uniform int u_isHighlighted;
 

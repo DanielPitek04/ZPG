@@ -3,7 +3,7 @@
 in vec2 uv;
 
 uniform sampler2D textureUnitID;
-uniform vec3  lightColor;
+uniform vec3  lightColor = vec3(1.0);
 uniform float ambientStrength;
 uniform int   u_isHighlighted; 
 
