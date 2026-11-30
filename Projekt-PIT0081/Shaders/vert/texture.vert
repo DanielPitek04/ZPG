@@ -12,6 +12,7 @@ uniform mat4 modelMatrix = mat4(1.0);
 uniform mat4 viewMatrix = mat4(1.0);
 uniform mat4 projectionMatrix = mat4(1.0);
 uniform mat3 normalMatrix = mat3(1.0);
+uniform float uvScale = 1.0;
 
 void main()
 {
@@ -20,6 +21,6 @@ void main()
 
     worldNormal   = normalize(normalMatrix * vertexNormal);
 
-    uv = vertexUV;
+    uv = vertexUV * uvScale;
     gl_Position = projectionMatrix * viewMatrix * worldPos;
 }

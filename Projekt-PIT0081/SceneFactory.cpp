@@ -108,6 +108,7 @@ Scene* SceneFactory::createScene4(ResourceManager& rm, ShaderFactory& shaderFact
     DrawableObject* terenNightObj = new DrawableObject(rm.getModel(24), shaderFactory.getTexPhongMulti(), tTerenNight);
     terenNightObj->getMaterial().ambientStrength = 0.03f;
     terenNightObj->getMaterial().specularStrength = 0.0f;
+    terenNightObj->getMaterial().uvScale = 10.0f;
     terenNightObj->setTexture(sceneTextures[9]);
     scene4->addObject(terenNightObj);
 
@@ -422,6 +423,7 @@ Scene* SceneFactory::createScene8(ResourceManager& rm, ShaderFactory& shaderFact
     tTeren->addTransformation(new Scale(0.4f));
     DrawableObject* terenObj = new DrawableObject(rm.getModel(24), shaderFactory.getTexAmbient(), tTeren);
     terenObj->getMaterial().ambientStrength = 0.5f;
+    terenObj->getMaterial().uvScale = 10.0f;
     terenObj->setTexture(sceneTextures[9]);
     scene8->addObject(terenObj);
 
@@ -496,6 +498,7 @@ Scene* SceneFactory::createScene9(ResourceManager& rm, ShaderFactory& shaderFact
     tTeren->addTransformation(new Scale(0.4f));
     DrawableObject* terenObj = new DrawableObject(rm.getModel(24), shaderFactory.getTexAmbient(), tTeren);
     terenObj->getMaterial().ambientStrength = 0.5f;
+    terenObj->getMaterial().uvScale = 10.0f;
     terenObj->setTexture(sceneTextures[9]);
     scene9->addObject(terenObj);
 

@@ -10,6 +10,7 @@ struct Material
     float shininess = 32.0f;
     float specularStrength = 0.5f;
     float ambientStrength = 0.1f;
+    float uvScale = 1.0f;
 
     void apply(const ShaderProgram* shaderProgram) const;
 };
